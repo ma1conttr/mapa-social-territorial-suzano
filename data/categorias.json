@@ -1,0 +1,38 @@
+[
+  {
+    "id": "assistencia-social",
+    "nome": "Assistência social",
+    "cor": "#a4133c",
+    "exemplos": "CRAS, CREAS, convivência, acolhimento, organizações socioassistenciais"
+  },
+  {
+    "id": "saude",
+    "nome": "Saúde",
+    "cor": "#00704a",
+    "exemplos": "UBS, USF, hospitais, prontos-socorros, UPAs, unidades especializadas"
+  },
+  {
+    "id": "educacao",
+    "nome": "Educação",
+    "cor": "#1d4ed8",
+    "exemplos": "Escolas municipais e estaduais, creches, ensino técnico"
+  },
+  {
+    "id": "servicos-publicos",
+    "nome": "Serviços públicos e cidadania",
+    "cor": "#7c3aed",
+    "exemplos": "Poupatempo, órgãos municipais, atendimento ao cidadão"
+  },
+  {
+    "id": "cultura-lazer",
+    "nome": "Cultura e lazer",
+    "cor": "#b45309",
+    "exemplos": "Bibliotecas, centros culturais, praças, parques, centros esportivos"
+  },
+  {
+    "id": "seguranca",
+    "nome": "Segurança pública",
+    "cor": "#334155",
+    "exemplos": "Delegacias, bases da Guarda Civil Municipal"
+  }
+]

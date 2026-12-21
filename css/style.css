@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 16px/1.45 system-ui, sans-serif; color: #1a1a1a; background: #fff; }
+header { padding: .6rem 1rem; background: #0b3d5c; color: #fff; }
+h1 { font-size: 1.2rem; margin: 0; }
+header p { margin: .15rem 0 0; font-size: .85rem; }
+h2 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
+h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.pular { position: absolute; left: -999px; }
+.pular:focus { left: .5rem; top: .5rem; background: #fff; padding: .4rem; z-index: 2000; }
+main { flex: 1; min-height: 0; display: flex; }
+#painel { width: 23rem; overflow-y: auto; padding: .8rem 1rem; border-right: 1px solid #ccc; }
+#mapa { flex: 1; }
+label { display: block; }
+#formulario > label { font-weight: 600; margin-top: .6rem; }
+input[type=search], select { width: 100%; padding: .5rem; font: inherit; border: 1px solid #767676; border-radius: 4px; }
+fieldset { border: 1px solid #ccc; border-radius: 4px; margin: .8rem 0 0; }
+legend { font-weight: 600; }
+fieldset label { display: flex; align-items: center; gap: .5rem; padding: .15rem 0; }
+.ponto { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
+.qtd { margin-left: auto; font-size: .8rem; color: #595959; text-align: right; }
+#lista { list-style: none; padding: 0; margin: 0; }
+#lista button { width: 100%; text-align: left; font: inherit; background: #fff; border: 1px solid #ccc; border-left-width: 5px; border-radius: 4px; padding: .5rem; margin-bottom: .4rem; cursor: pointer; }
+#lista button[aria-current=true] { background: #eef5fa; }
+#lista small { display: block; color: #595959; }
+#ficha, #info-territorio { border: 1px solid #0b3d5c; border-radius: 6px; padding: .8rem; margin-top: .8rem; }
+dt { font-weight: 600; font-size: .85rem; margin-top: .4rem; }
+dd { margin: 0; }
+dd ul { margin: 0; padding-left: 1.1rem; }
+.pendente { color: #7a4d00; font-style: italic; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { border-bottom: 1px solid #ddd; padding: .2rem 0; text-align: left; }
+td:last-child, th:last-child { text-align: right; }
+.nota { font-size: .8rem; color: #595959; }
+a { color: #0a558c; }
+footer { font-size: .8rem; color: #595959; margin-top: 1rem; }
+
+@media (max-width: 760px) {
+  html, body { height: auto; }
+  main { flex-direction: column; }
+  #mapa { order: -1; flex: none; height: 55vh; }
+  #painel { width: 100%; border-right: 0; overflow: visible; }
+}
