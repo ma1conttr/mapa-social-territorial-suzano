@@ -29,6 +29,12 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(mapa);
+const camadaRelevo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  maxZoom: 17,
+  subdomains: 'abc',
+  attribution: 'Relevo: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (SRTM) · &copy; OpenStreetMap',
+});
+let relevoAtivo = false;
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
 let camadaAreas;
@@ -320,6 +326,14 @@ async function iniciar() {
   $('formulario').addEventListener('submit', (ev) => { ev.preventDefault(); const t = $('busca').value.trim(); if (t) escolher(null, t); });
   $('voltar').addEventListener('click', () => { $('busca').value = ''; escolher(null); mapa.fitBounds(camadaAreas.getBounds()); });
   $('perto').addEventListener('click', pedirLocalizacao);
+  $('relevo').addEventListener('click', (ev) => {
+    relevoAtivo = !relevoAtivo;
+    if (relevoAtivo) camadaRelevo.addTo(mapa);
+    else camadaRelevo.remove();
+    ev.currentTarget.setAttribute('aria-pressed', String(relevoAtivo));
+    ev.currentTarget.textContent = relevoAtivo ? '🗺️ Ver ruas' : '⛰️ Ver relevo';
+    $('estado-relevo').textContent = relevoAtivo ? 'Relevo sombreado (2D)' : 'Mapa de ruas';
+  });
   $('letra').addEventListener('click', (ev) => {
     const ligado = document.documentElement.classList.toggle('grande');
     ev.target.setAttribute('aria-pressed', String(ligado));
@@ -335,3 +349,4 @@ iniciar().catch((erro) => {
   console.error(erro);
   $('aviso').textContent = 'Não foi possível carregar. Recarregue a página.';
 });
+

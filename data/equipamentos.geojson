@@ -10397,6 +10397,54 @@
     "posicao_aproximada": false,
     "observacao": null
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "seguranca-pm-palmeiras",
+    "nome": "Base Comunitária da Polícia Militar de Palmeiras",
+    "categoria": "seguranca",
+    "subcategoria": "Polícia Militar",
+    "endereco": "Estrada do Koyama, 78",
+    "bairro": "Palmeiras",
+    "territorio_cras": "palmeiras",
+    "telefone": null,
+    "servicos": [],
+    "fonte": {
+     "nome": "Prefeitura de Suzano – convênio para instalação da Base Comunitária de Segurança Palmeiras",
+     "url": "https://suzano.sp.gov.br/wp-content/uploads/2022/12/5406-22-Conv%C3%AAnio-Estado-Instala%C3%A7ao-base-palmeiras.pdf#page=4"
+    },
+    "data_consulta": "2026-12-21",
+    "status": "confirmado",
+    "coordenada_precisao": "Endereço confirmado; coordenada pendente. Não exibido como ponto no mapa.",
+    "posicao_aproximada": false,
+    "observacao": "O convênio identifica a unidade policial como Base Comunitária de Segurança Palmeiras, na área da 1ª Cia do 32º BPM/M."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "seguranca-1dp-palmeiras",
+    "nome": "1º Distrito Policial de Suzano (Palmeiras)",
+    "categoria": "seguranca",
+    "subcategoria": "Polícia Civil",
+    "endereco": "Rodovia Índio Tibiriçá, 12.725",
+    "bairro": "Palmeiras",
+    "territorio_cras": "palmeiras",
+    "telefone": null,
+    "servicos": [],
+    "fonte": {
+     "nome": "Prefeitura de Suzano – notícia sobre o 1º Distrito Policial de Palmeiras; endereço listado em diretório local, pendente de validação oficial",
+     "url": "https://suzano.sp.gov.br/seguranca-cidada-reforca-acoes-contra-perturbacao-de-sossego-durante-reuniao-em-palmeiras/"
+    },
+    "data_consulta": "2026-12-21",
+    "status": "pendente",
+    "coordenada_precisao": "Endereço secundário, a validar com a Polícia Civil; coordenada pendente.",
+    "posicao_aproximada": false,
+    "observacao": "A Prefeitura confirma a existência do 1º DP em Palmeiras. Endereço informado por diretório local: Rodovia Índio Tibiriçá, 12.725. Confirmar endereço e localização antes de divulgar rota."
+   }
   }
  ]
 }

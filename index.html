@@ -55,6 +55,10 @@
 
     <div id="area-mapa">
       <div id="mapa" role="region" aria-label="Mapa de Suzano"></div>
+      <div id="controles-mapa" role="group" aria-label="Visualização do mapa">
+        <button type="button" id="relevo" aria-pressed="false">⛰️ Ver relevo</button>
+        <span id="estado-relevo" aria-live="polite">Mapa de ruas</span>
+      </div>
       <details id="legenda" hidden>
         <summary>Áreas dos CRAS (cores)</summary>
         <label><input type="checkbox" id="ver-areas" checked> Mostrar as cores no mapa</label>
@@ -69,3 +73,4 @@
   <script src="js/mapa.js"></script>
 </body>
 </html>
+
