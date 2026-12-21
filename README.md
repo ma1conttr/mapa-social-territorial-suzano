@@ -1,33 +1,81 @@
-# mapa-social-territorial-suzano
-Mapa interativo de informações sociais, territoriais e equipamentos públicos de Suzano.
+# Mapa Social e Territorial de Suzano
 
-## Situação atual
+Mapa interativo, público e de código aberto com informações sociais, territoriais e sobre equipamentos públicos do município de Suzano (SP).
 
-Versão inicial. Há mapa, busca, filtros por categoria e por território de CRAS, ficha de equipamento e o contorno do município. Os únicos equipamentos cadastrados são os **5 CRAS**; as demais categorias estão pendentes. Veja [PROGRESSO.md](PROGRESSO.md).
+> **Situação atual: versão inicial.** Mapa, busca, filtros e ficha funcionam. Os únicos equipamentos cadastrados são os **5 CRAS**; as demais categorias estão pendentes. Veja [PROGRESSO.md](PROGRESSO.md). Nenhum dado é publicado sem fonte e data de consulta.
 
-## Como rodar
+## Objetivo
 
-Não há etapa de build. Na pasta do projeto:
+Reunir em um só lugar, de forma acessível, informações sobre territórios, bairros e localidades, equipamentos públicos (assistência social, saúde, educação, serviços públicos, cultura e lazer, segurança) e serviços oferecidos à população.
+
+## Princípios dos dados
+
+1. Não inventar bairros, equipamentos, endereços ou informações populacionais.
+2. Priorizar fontes oficiais e institucionais.
+3. Identificar a origem de cada informação.
+4. Registrar a data de atualização.
+5. Diferenciar dados confirmados, estimativas e informações pendentes.
+6. Não confundir dados populacionais de Palmeiras com os de Suzano.
+7. Não publicar informações pessoais ou sensíveis de cidadãos.
+8. Manter transparência sobre a metodologia.
+
+## Estrutura do projeto
 
 ```
-python -m http.server 8000
+index.html                 página principal
+css/style.css              aparência
+js/app.js                  lógica do mapa, filtros e busca
+data/categorias.json       categorias e cores
+data/territorios.json      os 5 territórios de referência dos CRAS (bairros por território)
+data/limite-suzano.geojson contorno do município (IBGE)
+scripts/validar-dados.mjs  confere os dados
+data/equipamentos.geojson  equipamentos públicos (hoje, os 5 CRAS)
+PROGRESSO.md               o que foi feito e o que falta
+DECISOES_TECNICAS.md       tecnologias e motivos
 ```
 
-Abra <http://localhost:8000>. Abrir o `index.html` direto do disco não funciona, porque o navegador bloqueia a leitura dos dados. É preciso internet para o mapa base e a biblioteca Leaflet.
+## Como ver o mapa no seu computador
 
-## Como contribuir com dados
+O navegador bloqueia a leitura dos arquivos de dados se você abrir o `index.html` com duplo clique. Use um servidor local, por exemplo (com Python instalado):
 
-1. Adicione o equipamento em `data/equipamentos.geojson`, copiando o formato de um registro existente. As categorias estão em `data/categorias.json`.
-2. Preencha `fonte` (nome e link), `data_consulta` e `status` (`confirmado`, `estimado` ou `pendente`).
-3. Campo sem informação fica `null`. Sem localização confiável, use `"geometry": null`: o item aparece na lista, fora do mapa.
-4. Rode `node scripts/validar-dados.mjs` e abra um pull request.
+```
+python3 -m http.server 8000
+```
 
-## Regras para os dados
+e acesse `http://localhost:8000`. Alternativa mais simples: publicar no GitHub Pages (Settings → Pages → Branch `main`, pasta `/ (root)`).
 
-- Nada é inventado; prioridade para fontes oficiais.
-- Território de CRAS não é divisão administrativa nem sinônimo de bairro.
-- População de um bairro ou território nunca é apresentada como a de Suzano, e somas feitas pelo projeto são identificadas como tal.
-- Nenhum dado pessoal de cidadãos.
+## Como adicionar um equipamento
+
+Cada equipamento é um item em `data/equipamentos.geojson`. Exemplo do formato (valores ilustrativos, **não são dados reais**):
+
+```json
+{
+  "type": "Feature",
+  "geometry": { "type": "Point", "coordinates": [-46.0000, -23.0000] },
+  "properties": {
+    "id": "exemplo-001",
+    "coordenada_precisao": "Como a posição foi obtida",
+    "nome": "NOME DO EQUIPAMENTO",
+    "categoria": "saude",
+    "endereco": "Endereço confirmado na fonte",
+    "bairro": "Bairro confirmado na fonte",
+    "subcategoria": "UBS",
+    "territorio_cras": "centro",
+    "servicos": ["Serviço 1", "Serviço 2"],
+    "status": "confirmado",
+    "fonte": { "nome": "Fonte oficial", "url": "https://exemplo.org" },
+    "data_consulta": "AAAA-MM-DD"
+  }
+}
+```
+
+Observações: em GeoJSON a ordem é `[longitude, latitude]`. Categorias válidas estão em `data/categorias.json`; territórios válidos, em `data/territorios.json`. Campos sem informação confirmada devem ficar como `null` (o mapa mostra "Informação pendente").
+
+Antes de enviar, rode `node scripts/validar-dados.mjs`.
+
+## Contribuir
+
+Correções, dados com fonte oficial e melhorias são bem-vindos por meio de *issues* e *pull requests*. Sempre informe a fonte e a data da informação.
 
 ## Fontes e créditos
 
@@ -36,3 +84,7 @@ Abra <http://localhost:8000>. Abrir o `index.html` direto do disco não funciona
 - © contribuidores do [OpenStreetMap](https://www.openstreetmap.org/copyright): mapa base e coordenadas aproximadas (ODbL)
 
 A licença MIT cobre o código. Dados de terceiros seguem os termos das respectivas fontes.
+
+## Licença
+
+[MIT](LICENSE).

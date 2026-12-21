@@ -29,3 +29,5 @@ Atualizado em 21/12/2026.
 5. Limites: avaliar o [mapa dos territórios e dos CRAS](https://drive.google.com/file/d/1Vy0o4Vyy-dQFxEMeka-JqIdnK8adCerL/view) ligado na página da Prefeitura (ainda não aberto; pode trazer posições exatas dos CRAS, e os territórios vão mudar com a Lei nº 5.688/2025).
 6. Teste de acessibilidade com leitor de tela e em celular real.
 7. Publicar no GitHub Pages.
+8. Guia de contribuição (`CONTRIBUINDO.md`) e modelos de issue.
+9. Indicadores sociais e populacionais, somente com fonte confiável.
