@@ -173,8 +173,12 @@ function telefoneDe(texto) {
 }
 
 // Posição aproximada ou ausente: manda o endereço escrito para o aplicativo.
+// Sem ponto e ainda por confirmar: não mandar ninguém a um endereço que pode estar errado.
+const enderecoIncerto = (e) => !e.geometry && e.properties.status === 'pendente';
+
 function destinoDe(e) {
   const p = e.properties;
+  if (enderecoIncerto(e)) return null;
   if ((!e.geometry || p.posicao_aproximada) && p.endereco) {
     return { texto: `${p.endereco}, ${p.bairro ? `${p.bairro}, ` : ''}Suzano - SP` };
   }
@@ -216,7 +220,8 @@ function mostrarFicha(e) {
   const ligar = tel && comIcone(link(tel.href, ''), 'telefone', `Ligar ${tel.mostrar}`);
   const acoes = el('div', { className: 'acoes' }, ...(rota || []), ligar);
 
-  const frase = [p.nome, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
+  const alerta = enderecoIncerto(e) ? 'Endereço ainda não confirmado. Confirme antes de ir.' : '';
+  const frase = [p.nome, alerta, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
     tel ? `Telefone: ${tel.mostrar}` : '', p.horario ? `Horário: ${p.horario}` : ''].filter(Boolean).join('. ');
   let ouvir = null;
   if (window.speechSynthesis) {
@@ -250,6 +255,7 @@ function mostrarFicha(e) {
     el('h3', { textContent: p.nome }),
     p.subcategoria !== 'SAMU' && comSimbolo('local', p.endereco ? `${p.endereco}${p.bairro ? ` – ${p.bairro}` : ''}` : 'Endereço não publicado'),
     p.horario && comSimbolo('relogio', p.horario),
+    alerta && el('p', {}, el('strong', { textContent: `⚠️ ${alerta}` })),
     avisoSimples && el('p', { textContent: p.observacao }),
     acoes,
     ouvir,
