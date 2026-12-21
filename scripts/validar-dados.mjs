@@ -18,6 +18,7 @@ for (const { geometry, properties: p } of ler('equipamentos.geojson').features) 
   if (p.territorio_cras && !territorios.has(p.territorio_cras)) erro('território desconhecido');
   if (!p.fonte?.nome || !/^https?:\/\//.test(p.fonte?.url ?? '')) erro('fonte incompleta');
   if (p.status && !['confirmado', 'estimado', 'pendente'].includes(p.status)) erro('status inválido');
+  if (p.subcategoria === 'Acolhimento' && (geometry || p.endereco || p.telefone)) erro('acolhimento não pode ter endereço, telefone nem posição');
   if (geometry) {
     const [lon, lat] = geometry.coordinates;
     // Caixa aproximada em torno de Suzano: pega latitude/longitude trocadas.

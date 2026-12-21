@@ -4,7 +4,7 @@
     "url": "https://suzano.sp.gov.br/wp-content/uploads/2026/07/nds2026-smads-suzano.pdf"
   },
   "data_consulta": "2026-12-21",
-  "ressalva": "Agrupamento de bairros da Tabela 17 do Diagnóstico 2026; confirme por telefone qual CRAS atende o seu endereço. Bairros conforme a Lei Municipal nº 5.688/2025. O próprio diagnóstico informa que os territórios dos CRAS ainda serão ajustados a essa lei. São territórios de referência da assistência social, não divisões administrativas, e não há limites desenhados no mapa.",
+  "ressalva": "Agrupamento de bairros da Tabela 17 do Diagnóstico 2026, igual às áreas desenhadas no mapa (GeoSuzano, camada cras_macrorregioes_dissolvido, 11/12/2026). As áreas estão em revisão pela Lei Municipal nº 5.688/2025. São referência da assistência social, não divisões administrativas.",
   "populacao_municipio": 307429,
   "territorios": [
     {

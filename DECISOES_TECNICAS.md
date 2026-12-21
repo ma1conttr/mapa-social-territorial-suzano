@@ -7,8 +7,11 @@
 | Mapa base do OpenStreetMap | Aberto. Se o acesso crescer, revisar a [política de uso dos tiles](https://operations.osmfoundation.org/policies/tiles/). |
 | Dados em arquivos GeoJSON/JSON no repositório | Toda alteração fica registrada e revisável. Sem banco de dados. |
 | Lista de resultados junto ao mapa | Marcadores não são acessíveis por teclado; a lista é. |
-| Sem polígonos de bairros ou territórios | Ainda não há arquivo de limites validado; a página do CRAS liga um mapa dos territórios a avaliar. |
+| Áreas dos CRAS pela camada oficial do GeoSuzano | Fonte da Prefeitura, conferida com o diagnóstico 2026. |
+| Abrigos sem endereço nem ponto | Protege quem mora neles; o validador exige. |
+| Rota pelo endereço quando a posição é aproximada | O aplicativo de mapa acha o número melhor que o trecho da rua. |
+| Arquivos `js/mapa.js` e `css/mapa.css` | Nomes novos evitam misturar versões guardadas no navegador. |
 
 ## Formato de um equipamento
 
-`id`, `nome`, `categoria`, `subcategoria`, `endereco`, `bairro`, `territorio_cras`, `telefone`, `servicos[]`, `fonte{nome,url}`, `data_consulta`, `status`, `coordenada_precisao`, `observacao`.
+`id`, `nome`, `categoria`, `subcategoria`, `endereco`, `bairro`, `territorio_cras`, `telefone`, `servicos[]`, `fonte{nome,url}`, `data_consulta`, `status`, `coordenada_precisao`, `posicao_aproximada`, `horario`, `observacao`.

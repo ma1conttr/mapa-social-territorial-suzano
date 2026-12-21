@@ -2,7 +2,7 @@
 
 Mapa interativo, público e de código aberto com informações sociais, territoriais e sobre equipamentos públicos do município de Suzano (SP).
 
-> **Situação atual: versão inicial.** Mapa, busca, filtros e ficha funcionam. Os únicos equipamentos cadastrados são os **5 CRAS**; as demais categorias estão pendentes. Veja [PROGRESSO.md](PROGRESSO.md). Nenhum dado é publicado sem fonte e data de consulta.
+> **Situação atual: em construção.** Há CRAS e assistência social, saúde, educação, serviços públicos, cultura, lazer e segurança; áreas dos CRAS coloridas no mapa; botões de rota e ligação; tela em linguagem simples. Veja [PROGRESSO.md](PROGRESSO.md). Cada dado tem fonte e data de consulta.
 
 ## Objetivo
 
@@ -23,13 +23,14 @@ Reunir em um só lugar, de forma acessível, informações sobre territórios, b
 
 ```
 index.html                 página principal
-css/style.css              aparência
-js/app.js                  lógica do mapa, filtros e busca
+css/mapa.css               aparência
+js/mapa.js                 lógica do mapa, botões e busca
+data/territorios-limites.geojson  áreas dos CRAS
 data/categorias.json       categorias e cores
 data/territorios.json      os 5 territórios de referência dos CRAS (bairros por território)
 data/limite-suzano.geojson contorno do município (IBGE)
 scripts/validar-dados.mjs  confere os dados
-data/equipamentos.geojson  equipamentos públicos (hoje, os 5 CRAS)
+data/equipamentos.geojson  equipamentos públicos (todas as categorias)
 PROGRESSO.md               o que foi feito e o que falta
 DECISOES_TECNICAS.md       tecnologias e motivos
 ```
@@ -80,6 +81,11 @@ Correções, dados com fonte oficial e melhorias são bem-vindos por meio de *is
 ## Fontes e créditos
 
 - Prefeitura de Suzano: [página do CRAS](https://suzano.sp.gov.br/assistencia-e-desenvolvimento-social/cras-centro-de-referencia-da-assistencia-social/) e [Diagnóstico Socioterritorial 2026](https://suzano.sp.gov.br/wp-content/uploads/2026/07/nds2026-smads-suzano.pdf)
+- Ministério da Saúde: [CNES, dados abertos](https://apidadosabertos.saude.gov.br/) (UBS e USF)
+- Prefeitura de Suzano: [INFODATA / GeoSuzano](https://infodata-geosuzano.hub.arcgis.com/) (áreas dos CRAS e equipamentos)
+- [Poupatempo SP](https://www.poupatempo.sp.gov.br/carta/5DA3D5FE-A46E-4757-83CD-3482614564D6)
+- Secretaria da Educação de SP: [endereços de escolas](https://dados.educacao.sp.gov.br/dataset/escolas-ativas) (rede estadual, 06/2025)
+- Prefeitura de Suzano: [escolas municipais](https://suzano.sp.gov.br/educacao/escolas-municipais/) e [creches comunitárias](https://suzano.sp.gov.br/educacao/escolas-municipais/creches-comunitarias/)
 - IBGE: [malha municipal](https://servicodados.ibge.gov.br/api/docs/malhas) (Suzano, código 3552502)
 - © contribuidores do [OpenStreetMap](https://www.openstreetmap.org/copyright): mapa base e coordenadas aproximadas (ODbL)
 
