@@ -1,0 +1,464 @@
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+
+// Sempre textContent: os dados podem vir de contribuições externas.
+function el(tag, props = {}, ...filhos) {
+  const no = Object.assign(document.createElement(tag), props);
+  no.append(...filhos.filter(Boolean));
+  return no;
+}
+
+// Ícones desenhados para este projeto (traços simples em uma grade 24x24).
+const ICONES = {
+  'saude': 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  'educacao': 'M2 9l10-5 10 5-10 5zM6 11.5V17c3 3 9 3 12 0v-5.5M22 9v6',
+  'assistencia-social': 'M3 11l9-8 9 8M5 10v11h14V10M12 18l-3-3a2 2 0 013-3 2 2 0 013 3z',
+  'servicos-publicos': 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',
+  'cultura-lazer': 'M12 3a6 6 0 00-4 10c1 1 2 2 4 2s3-1 4-2a6 6 0 00-4-10zM12 15v6M8 21h8',
+  'seguranca': 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  busca: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+  local: 'M12 21s7-6 7-12a7 7 0 00-14 0c0 6 7 12 7 12zM12 7a2 2 0 100 4 2 2 0 000-4z',
+  rota: 'M3 11l18-8-8 18-2-8z',
+  telefone: 'M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4a2 2 0 01-2 2C10 21 3 14 3 5a2 2 0 012-2z',
+  som: 'M4 9v6h4l5 4V5L8 9zM16 9c2 1.5 2 4.500 0 6M19 6c4 3 4 9 0 12',
+  voltar: 'M20 12H4M10 6l-6 6 6 6',
+  relogio: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+};
+function icone(nome) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'icone');
+  svg.setAttribute('aria-hidden', 'true');
+  const traco = document.createElementNS(ns, 'path');
+  traco.setAttribute('d', ICONES[nome]);
+  svg.append(traco);
+  return svg;
+}
+const comIcone = (botao, nome, texto) => (botao.replaceChildren(icone(nome), el('span', { textContent: texto })), botao);
+
+const link = (href, texto, classe = 'botao') =>
+  el('a', { href, textContent: texto, className: classe, target: href.startsWith('tel:') ? '_self' : '_blank', rel: 'noopener' });
+const normalizar = (t) => (t || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const dataBR = (iso) => iso.split('-').reverse().join('/');
+
+// Palavras simples para cada categoria.
+const NECESSIDADES = {
+  'saude': 'Saúde',
+  'educacao': 'Escola e creche',
+  'assistencia-social': 'CRAS e ajuda social',
+  'servicos-publicos': 'Documentos e serviços',
+  'cultura-lazer': 'Praça, cultura e esporte',
+  'seguranca': 'Segurança',
+};
+const CORES_AREA = { 'boa-vista': '#e66100', 'casa-branca': '#1a85ff', 'centro': '#d41159', 'gardenia-azul': '#5d3a9b', 'palmeiras': '#117733' };
+
+const celular = window.matchMedia('(max-width: 759px)');
+// Só abre a legenda sozinha quando ela cabe ao lado do painel.
+const telaLarga = () => window.innerWidth >= 1000;
+const mapa = L.map('mapa', { zoomControl: false }).setView([-23.58, -46.31], 11);
+L.control.zoom({ position: 'topleft', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+}).addTo(mapa);
+mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
+const camadaPontos = L.layerGroup().addTo(mapa);
+let camadaAreas;
+let marcadorEu;
+
+let categorias = [];
+let equipamentos = [];
+let territorios;
+let eu = null;
+
+// O que está na tela fica no histórico do navegador, para o botão “voltar” do celular funcionar.
+const INICIO = { categoria: null, tipo: null, termo: '', id: null, nivel: 0 };
+let estado = { ...INICIO };
+let rolagemLista = 0;
+
+async function carregar(caminho) {
+  const r = await fetch(caminho, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`${caminho}: ${r.status}`);
+  return r.json();
+}
+
+const categoriaDe = (id) => categorias.find((c) => c.id === id);
+const territorioDe = (id) => territorios.territorios.find((t) => t.id === id);
+const porId = (id) => equipamentos.find((e) => e.properties.id === id);
+const emLista = (s) => Boolean(s.categoria || s.termo);
+
+function distancia(e) {
+  if (!eu || !e.geometry) return Infinity;
+  const [lon, lat] = e.geometry.coordinates;
+  return mapa.distance(eu, [lat, lon]);
+}
+
+/* ---------- painel e enquadramento ---------- */
+
+function alturaPainel(altura) {
+  document.body.dataset.altura = altura;
+  $('alca').setAttribute('aria-expanded', String(altura !== 'baixo'));
+  $('alca-texto').textContent = { baixo: 'Ver mais', meio: 'Ver tudo', cheio: 'Ver o mapa' }[altura];
+}
+
+// Espaço coberto por busca e painel: o que for escolhido precisa aparecer fora dele.
+function margens() {
+  const painel = $('painel');
+  return celular.matches
+    ? { paddingTopLeft: [20, 80], paddingBottomRight: [20, Math.min(painel.offsetHeight, mapa.getSize().y - 180) + 10] }
+    : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [30, 30] };
+}
+
+const focar = (ponto, zoom) => mapa.fitBounds(L.latLngBounds([ponto, ponto]), { ...margens(), maxZoom: zoom });
+const verTudo = () => mapa.fitBounds(camadaAreas.getBounds(), margens());
+const verArea = (id) => camadaAreas.eachLayer((c) => c.feature.properties.id === id && mapa.fitBounds(c.getBounds(), margens()));
+
+/* ---------- navegação ---------- */
+
+function ir(mudanca, empilhar) {
+  const novo = { ...estado, ...mudanca };
+  if (empilhar) novo.nivel = estado.nivel + 1;
+  history[empilhar ? 'pushState' : 'replaceState'](novo, '');
+  mostrar(novo);
+}
+
+const abrirFicha = (id) => ir({ id }, !estado.id);
+
+function escolher(categoria, termo = '') {
+  // Só cria um passo novo no histórico saindo da tela inicial.
+  ir({ categoria, termo, tipo: null, id: null }, !emLista(estado) && !estado.id);
+  if (celular.matches) alturaPainel('meio');
+  if (categoria === 'assistencia-social') $('legenda').open = telaLarga();
+  $('titulo').focus({ preventScroll: true });
+}
+
+function comecar() {
+  $('busca').value = '';
+  if (estado.nivel) history.go(-estado.nivel);
+  else ir({ ...INICIO }, false);
+  verTudo();
+}
+
+function mostrar(novo) {
+  const antes = estado;
+  estado = novo;
+  const mudouLista = antes.categoria !== novo.categoria || antes.termo !== novo.termo || antes.tipo !== novo.tipo;
+  if (!antes.id && novo.id) rolagemLista = $('conteudo').scrollTop;
+  if (mudouLista) atualizar();
+
+  const e = novo.id ? porId(novo.id) : null;
+  $('inicio').hidden = Boolean(e) || emLista(novo);
+  $('resultados').hidden = Boolean(e) || !emLista(novo);
+  mostrarFicha(e);
+  if (e) return;
+
+  $('conteudo').scrollTop = antes.id && !mudouLista ? rolagemLista : 0;
+  if (antes.id) {
+    const botao = document.querySelector(`#lista button[data-id="${CSS.escape(antes.id)}"]`);
+    (botao || $('painel')).focus({ preventScroll: true });
+  }
+}
+
+/* ---------- rotas e telefone ---------- */
+
+function telefoneDe(texto) {
+  if (texto === '192') return { href: 'tel:192', mostrar: '192' };
+  if (/^0800/.test(texto || '')) return { href: `tel:${texto.replace(/\D/g, '')}`, mostrar: texto };
+  const m = /(?:\(?(\d{2})\)?\s*)?(?<!\d)(\d{4,5})[-\s]?(\d{4})(?!\d)/.exec(texto || '');
+  if (!m || (m[2].length === 5 && m[2][0] !== '9')) return null;
+  const ddd = m[1] || '11';
+  return { href: `tel:+55${ddd}${m[2]}${m[3]}`, mostrar: `(${ddd}) ${m[2]}-${m[3]}` };
+}
+
+// Posição aproximada ou ausente: manda o endereço escrito para o aplicativo.
+function destinoDe(e) {
+  const p = e.properties;
+  if ((!e.geometry || p.posicao_aproximada) && p.endereco) {
+    return { texto: `${p.endereco}, ${p.bairro ? `${p.bairro}, ` : ''}Suzano - SP` };
+  }
+  if (!e.geometry) return null;
+  const [lon, lat] = e.geometry.coordinates;
+  return { coord: `${lat},${lon}` };
+}
+
+function botoesDeRota(e) {
+  const d = destinoDe(e);
+  if (!d) return null;
+  const alvo = encodeURIComponent(d.coord || d.texto);
+  const apps = el('div', { className: 'apps' },
+    link(`https://www.google.com/maps/dir/?api=1&destination=${alvo}`, 'Google Maps', 'botao secundario'),
+    link(d.coord ? `https://waze.com/ul?ll=${alvo}&navigate=yes` : `https://waze.com/ul?q=${alvo}&navigate=yes`, 'Waze', 'botao secundario'),
+    link(`https://maps.apple.com/?daddr=${alvo}`, 'Mapas (iPhone)', 'botao secundario'));
+  apps.hidden = true;
+  const abrir = comIcone(el('button', { type: 'button' }), 'rota', 'Como chegar');
+  abrir.setAttribute('aria-expanded', 'false');
+  abrir.addEventListener('click', () => {
+    apps.hidden = !apps.hidden;
+    abrir.setAttribute('aria-expanded', String(!apps.hidden));
+  });
+  return [abrir, apps];
+}
+
+/* ---------- ficha ---------- */
+
+function mostrarFicha(e) {
+  const ficha = $('ficha');
+  window.speechSynthesis?.cancel();
+  ficha.hidden = !e;
+  if (!e) return ficha.replaceChildren();
+
+  const p = e.properties;
+  const tel = telefoneDe(p.telefone);
+  const area = territorioDe(p.territorio_cras);
+  const rota = botoesDeRota(e);
+  const ligar = tel && comIcone(link(tel.href, ''), 'telefone', `Ligar ${tel.mostrar}`);
+  const acoes = el('div', { className: 'acoes' }, ...(rota || []), ligar);
+
+  const frase = [p.nome, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
+    tel ? `Telefone: ${tel.mostrar}` : '', p.horario ? `Horário: ${p.horario}` : ''].filter(Boolean).join('. ');
+  let ouvir = null;
+  if (window.speechSynthesis) {
+    ouvir = comIcone(el('button', { type: 'button', className: 'secundario' }), 'som', 'Ouvir');
+    ouvir.addEventListener('click', () => {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(frase), { lang: 'pt-BR' }));
+    });
+  }
+
+  // Só o que a pessoa precisa saber fica à vista; notas técnicas vão em “Mais detalhes”.
+  const avisoSimples = ['Acolhimento', 'SAMU', 'Poupatempo'].includes(p.subcategoria) && p.observacao;
+  const dl = el('dl');
+  const linha = (rotulo, valor) => valor && dl.append(el('dt', { textContent: rotulo }), el('dd', {}, valor));
+  linha('Tipo', p.subcategoria);
+  linha('Observação', !avisoSimples && p.observacao);
+  linha('Serviços', p.servicos.join(', '));
+  linha('CRAS da região', area && (p.subcategoria === 'CRAS' ? `CRAS ${area.nome}` : `CRAS ${area.nome} (calculado pela posição no mapa)`));
+  linha('Telefone como está na fonte', p.telefone);
+  linha('Fonte', el('a', { href: /^https:\/\//.test(p.fonte.url) ? p.fonte.url : '#', textContent: p.fonte.nome, target: '_blank', rel: 'noopener' }));
+  linha('Consultado em', dataBR(p.data_consulta));
+  linha('Situação do dado', p.status);
+  linha('Posição no mapa', e.geometry ? p.coordenada_precisao : 'Sem ponto no mapa');
+
+  const fechar = comIcone(el('button', { type: 'button', className: 'secundario' }), 'voltar', 'Voltar');
+  fechar.addEventListener('click', () => history.back());
+
+  const comSimbolo = (nome, texto) => el('p', {}, icone(nome), el('span', { textContent: texto }));
+  ficha.replaceChildren(...[
+    fechar,
+    el('h3', { textContent: p.nome }),
+    p.subcategoria !== 'SAMU' && comSimbolo('local', p.endereco ? `${p.endereco}${p.bairro ? ` – ${p.bairro}` : ''}` : 'Endereço não publicado'),
+    p.horario && comSimbolo('relogio', p.horario),
+    avisoSimples && el('p', { textContent: p.observacao }),
+    acoes,
+    ouvir,
+    el('details', {}, el('summary', { textContent: 'Mais detalhes' }), dl),
+  ].filter(Boolean));
+
+  if (celular.matches) alturaPainel('meio');
+  $('conteudo').scrollTop = 0;
+  mapa.closePopup();
+  if (e.geometry) {
+    const [lon, lat] = e.geometry.coordinates;
+    focar([lat, lon], Math.max(mapa.getZoom(), 15));
+  }
+  ficha.focus({ preventScroll: true });
+}
+
+/* ---------- lista e mapa ---------- */
+
+function selecionados() {
+  const termo = normalizar(estado.termo);
+  return equipamentos.filter(({ properties: p }) => {
+    if (estado.categoria && p.categoria !== estado.categoria) return false;
+    if (estado.tipo && p.subcategoria !== estado.tipo) return false;
+    if (!termo) return true;
+    return normalizar([p.nome, p.subcategoria, p.endereco, p.bairro, categoriaDe(p.categoria)?.nome,
+      NECESSIDADES[p.categoria], ...p.servicos].join(' ')).includes(termo);
+  });
+}
+
+function desenharPontos(lista) {
+  camadaPontos.clearLayers();
+  lista.filter((e) => e.geometry).forEach((e) => {
+    const p = e.properties;
+    const [lon, lat] = e.geometry.coordinates;
+    L.circleMarker([lat, lon], { radius: 11, color: '#fff', weight: 3, fillColor: categoriaDe(p.categoria).cor, fillOpacity: 1, bubblingMouseEvents: false })
+      .bindTooltip(el('span', { textContent: p.nome }))
+      .on('click', () => abrirFicha(p.id))
+      .addTo(camadaPontos);
+  });
+}
+
+function atualizar() {
+  if (!emLista(estado)) return desenharPontos(equipamentos.filter((e) => e.properties.subcategoria === 'CRAS'));
+
+  const lista = selecionados();
+  // Por distância (se conhecida), depois CRAS primeiro e nome.
+  lista.sort((a, b) => (distancia(a) - distancia(b) || 0)
+    || (b.properties.subcategoria === 'CRAS') - (a.properties.subcategoria === 'CRAS')
+    || a.properties.nome.localeCompare(b.properties.nome, 'pt-BR'));
+
+  $('titulo').textContent = estado.categoria ? NECESSIDADES[estado.categoria] : `Busca: ${estado.termo}`;
+  const tipos = estado.categoria
+    ? [...new Set(equipamentos.filter((e) => e.properties.categoria === estado.categoria).map((e) => e.properties.subcategoria))]
+    : [];
+  $('tipos').replaceChildren(...(tipos.length > 1 ? [null, ...tipos] : []).map((t) => {
+    const b = el('button', { type: 'button', textContent: t || 'Todos' });
+    b.setAttribute('aria-pressed', String(estado.tipo === t));
+    b.addEventListener('click', () => ir({ tipo: t }, false));
+    return b;
+  }));
+
+  $('contagem').textContent = lista.length
+    ? `${lista.length} ${lista.length === 1 ? 'lugar encontrado' : 'lugares encontrados'}. Toque em um para ver.`
+    : 'Nada encontrado. Tente outra palavra.';
+  $('lista').replaceChildren(...lista.map((e) => {
+    const p = e.properties;
+    const d = distancia(e);
+    const longe = d === Infinity ? '' : ` • a ${d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`} em linha reta`;
+    const ponto = el('span', { className: 'ponto' });
+    ponto.style.background = categoriaDe(p.categoria).cor;
+    const b = el('button', { type: 'button' }, ponto, el('span', {},
+      el('strong', { textContent: p.nome }),
+      el('small', { textContent: `${p.endereco || 'Endereço não publicado'}${longe}` })));
+    b.dataset.id = p.id;
+    b.addEventListener('click', () => abrirFicha(p.id));
+    return el('li', {}, b);
+  }));
+  desenharPontos(lista);
+}
+
+function pedirLocalizacao() {
+  const botao = $('perto');
+  if (!navigator.geolocation) return void ($('contagem').textContent = 'Este aparelho não informa a localização.');
+  comIcone(botao, 'local', 'Procurando…');
+  navigator.geolocation.getCurrentPosition((pos) => {
+    // A localização fica só no aparelho: nada é enviado.
+    eu = [pos.coords.latitude, pos.coords.longitude];
+    marcadorEu?.remove();
+    marcadorEu = L.circleMarker(eu, { radius: 9, color: '#000', weight: 3, fillColor: '#ffd400', fillOpacity: 1 }).bindTooltip('Você está aqui').addTo(mapa);
+    comIcone(botao, 'local', 'Mostrando os mais perto');
+    atualizar();
+    focar(eu, 14);
+  }, () => {
+    comIcone(botao, 'local', 'Mostrar os mais perto de mim');
+    $('contagem').textContent = 'Não foi possível saber onde você está. Escreva o nome do seu bairro na busca.';
+  }, { timeout: 10000 });
+}
+
+/* ---------- áreas dos CRAS ---------- */
+
+function blocoCras(id, abertura) {
+  const t = territorioDe(id);
+  const ver = el('button', { type: 'button', textContent: `Ver o CRAS ${t.nome}` });
+  ver.addEventListener('click', () => abrirFicha(`cras-${id}`));
+  return el('div', {}, el('p', {}, `${abertura} `, el('strong', { textContent: `CRAS ${t.nome}` }), '.'), ver);
+}
+
+function montarAreas(limites) {
+  camadaAreas = L.geoJSON(limites, {
+    pane: 'areas',
+    style: (f) => ({ color: CORES_AREA[f.properties.id], weight: 3, fillColor: CORES_AREA[f.properties.id], fillOpacity: 0.18 }),
+    onEachFeature: (f, camada) => {
+      const id = f.properties.id;
+      camada.bindTooltip(`CRAS ${territorioDe(id).nome}`, { sticky: true, className: 'rotulo-area' });
+      camada.on('click', (ev) => {
+        const m = margens();
+        L.popup({ autoPanPaddingTopLeft: m.paddingTopLeft, autoPanPaddingBottomRight: m.paddingBottomRight })
+          .setLatLng(ev.latlng).setContent(blocoCras(id, 'Aqui o atendimento é pelo')).openOn(mapa);
+      });
+    },
+  }).addTo(mapa);
+
+  $('cores').replaceChildren(...territorios.territorios.map((t) => {
+    const cor = el('span', { className: 'cor' });
+    cor.style.background = CORES_AREA[t.id];
+    const b = el('button', { type: 'button' }, cor, `CRAS ${t.nome}`);
+    b.addEventListener('click', () => {
+      if (!telaLarga()) $('legenda').open = false;
+      abrirFicha(`cras-${t.id}`);
+      verArea(t.id);
+    });
+    return el('li', {}, b);
+  }));
+  $('ver-areas').addEventListener('change', (ev) => (ev.target.checked ? camadaAreas.addTo(mapa) : camadaAreas.remove()));
+  $('legenda').hidden = false;
+  $('legenda').open = telaLarga();
+}
+
+async function iniciar() {
+  alturaPainel('meio');
+  comIcone($('voltar'), 'voltar', 'Voltar ao começo');
+  comIcone($('perto'), 'local', 'Mostrar os mais perto de mim');
+  $('procurar').append(icone('busca'));
+
+  const [cats, pontos, terr, limites] = await Promise.all([
+    carregar('data/categorias.json'),
+    carregar('data/equipamentos.geojson'),
+    carregar('data/territorios.json'),
+    carregar('data/territorios-limites.geojson'),
+  ]);
+  categorias = cats;
+  equipamentos = pontos.features;
+  territorios = terr;
+
+  montarAreas(limites);
+
+  $('botoes').append(...categorias.map((c) => {
+    const bola = el('span', { className: 'bola' }, icone(c.id));
+    bola.style.background = c.cor;
+    const b = el('button', { type: 'button' }, bola, el('span', { textContent: NECESSIDADES[c.id] }));
+    b.addEventListener('click', () => escolher(c.id));
+    return b;
+  }));
+
+  const bairros = territorios.territorios.flatMap((t) => t.bairros.map((b) => [b.nome, t.id])).sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+  $('bairro').append(...bairros.map(([nome, id]) => el('option', { value: id, textContent: nome })));
+  $('bairro').addEventListener('change', (ev) => {
+    const id = ev.target.value;
+    if (!id) return $('resposta').replaceChildren();
+    $('resposta').replaceChildren(blocoCras(id, 'Seu bairro é atendido pelo'));
+    if (celular.matches) alturaPainel('meio');
+    verArea(id);
+    $('resposta').scrollIntoView({ block: 'nearest' });
+  });
+
+  $('formulario').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const t = $('busca').value.trim();
+    if (!t) return;
+    $('busca').blur(); // fecha o teclado do celular
+    escolher(null, t);
+  });
+  $('voltar').addEventListener('click', comecar);
+  $('perto').addEventListener('click', pedirLocalizacao);
+  $('alca').addEventListener('click', () => {
+    alturaPainel({ baixo: 'meio', meio: 'cheio', cheio: 'baixo' }[document.body.dataset.altura]);
+  });
+  // Quem navega por teclado não fica preso num painel fechado.
+  $('conteudo').addEventListener('focusin', () => {
+    if (celular.matches && document.body.dataset.altura === 'baixo') alturaPainel('meio');
+  });
+  $('letra').addEventListener('click', (ev) => {
+    const ligado = document.documentElement.classList.toggle('grande');
+    ev.currentTarget.setAttribute('aria-pressed', String(ligado));
+  });
+  window.addEventListener('popstate', (ev) => {
+    mostrar(ev.state || { ...INICIO });
+    if (!estado.id && !emLista(estado)) $('busca').value = '';
+  });
+
+  $('aviso').hidden = true;
+  // Recarregar a página volta ao começo.
+  history.replaceState({ ...INICIO }, '');
+  $('inicio').hidden = false;
+  atualizar();
+  verTudo();
+}
+
+iniciar().catch((erro) => {
+  console.error(erro);
+  $('aviso').textContent = 'Não foi possível carregar. Recarregue a página.';
+});
