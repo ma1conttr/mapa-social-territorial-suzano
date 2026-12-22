@@ -10400,7 +10400,13 @@
   },
   {
    "type": "Feature",
-   "geometry": null,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.32217,
+     -23.64513
+    ]
+   },
    "properties": {
     "id": "seguranca-pm-palmeiras",
     "nome": "Base Comunitária da Polícia Militar de Palmeiras",
@@ -10417,14 +10423,20 @@
     },
     "data_consulta": "2026-12-21",
     "status": "confirmado",
-    "coordenada_precisao": "Endereço confirmado; coordenada pendente. Não exibido como ponto no mapa.",
+    "coordenada_precisao": "Posição do OpenStreetMap (way 882128779, sem nome: polícia na Estrada do Koyama, a cerca de 30 m do ponto indicado por morador), consultada em 21/12/2026.",
     "posicao_aproximada": false,
     "observacao": "O convênio identifica a unidade policial como Base Comunitária de Segurança Palmeiras, na área da 1ª Cia do 32º BPM/M."
    }
   },
   {
    "type": "Feature",
-   "geometry": null,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.32352,
+     -23.64661
+    ]
+   },
    "properties": {
     "id": "seguranca-1dp-palmeiras",
     "nome": "1º Distrito Policial de Suzano (Palmeiras)",
@@ -10436,14 +10448,14 @@
     "telefone": null,
     "servicos": [],
     "fonte": {
-     "nome": "Prefeitura de Suzano – notícia sobre o 1º Distrito Policial de Palmeiras; endereço listado em diretório local, pendente de validação oficial",
+     "nome": "Prefeitura de Suzano – notícia sobre o 1º DP de Palmeiras; endereço de diretório local e posição informada por morador",
      "url": "https://suzano.sp.gov.br/seguranca-cidada-reforca-acoes-contra-perturbacao-de-sossego-durante-reuniao-em-palmeiras/"
     },
     "data_consulta": "2026-12-21",
-    "status": "pendente",
-    "coordenada_precisao": "Endereço secundário, a validar com a Polícia Civil; coordenada pendente.",
+    "status": "estimado",
+    "coordenada_precisao": "Ponto de um link do Google Maps enviado por morador em 21/12/2026; a rua confere no OpenStreetMap. Não é fonte oficial.",
     "posicao_aproximada": false,
-    "observacao": "A Prefeitura confirma a existência do 1º DP em Palmeiras. Endereço informado por diretório local: Rodovia Índio Tibiriçá, 12.725. Confirmar endereço e localização antes de divulgar rota."
+    "observacao": "A Prefeitura confirma a existência do 1º DP em Palmeiras. O número 12.725 vem de diretório local e não foi confirmado."
    }
   }
  ]
