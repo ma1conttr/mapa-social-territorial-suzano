@@ -87,6 +87,13 @@ controleRelevo.onAdd = () => {
   return caixa;
 };
 controleRelevo.addTo(mapa);
+// Um toque no meio do voo interrompe a animação num zoom quebrado, que desalinha os pontos.
+mapa.getContainer().addEventListener('pointerdown', () => {
+  const zoom = mapa.getZoom();
+  if (Number.isInteger(zoom)) return;
+  mapa.stop();
+  mapa.setView(mapa.getCenter(), Math.round(zoom), { animate: false });
+}, true);
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
 let camadaAreas;
@@ -383,7 +390,7 @@ function mostrarFicha(e) {
   mapa.closePopup();
   if (e.geometry) {
     const [lon, lat] = e.geometry.coordinates;
-    focar([lat, lon], Math.max(mapa.getZoom(), 15));
+    focar([lat, lon], Math.max(Math.round(mapa.getZoom()), 15));
     destaque = L.marker([lat, lon], {
       interactive: false,
       keyboard: false,
