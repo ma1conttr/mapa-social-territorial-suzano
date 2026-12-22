@@ -24,6 +24,7 @@ const ICONES = {
   som: 'M4 9v6h4l5 4V5L8 9zM16 9c2 1.5 2 4.500 0 6M19 6c4 3 4 9 0 12',
   voltar: 'M20 12H4M10 6l-6 6 6 6',
   relogio: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+  relevo: 'M2 19l7-12 4 7 3-4 6 9z',
 };
 function icone(nome) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -57,16 +58,41 @@ const CORES_AREA = { 'boa-vista': '#e66100', 'casa-branca': '#1a85ff', 'centro':
 const celular = window.matchMedia('(max-width: 759px)');
 // Só abre a legenda sozinha quando ela cabe ao lado do painel.
 const telaLarga = () => window.innerWidth >= 1000;
-const mapa = L.map('mapa', { zoomControl: false }).setView([-23.58, -46.31], 11);
+const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+const mapa = L.map('mapa', { zoomControl: false, zoomAnimation: !semMovimento.matches }).setView([-23.58, -46.31], 11);
 L.control.zoom({ position: 'topleft', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(mapa);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(mapa);
+// Relevo sombreado em 2D: troca o desenho de fundo, não mostra prédios.
+const camadaRelevo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  maxNativeZoom: 17,
+  maxZoom: 19,
+  subdomains: 'abc',
+  attribution: 'Relevo: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (SRTM) · &copy; OpenStreetMap',
+});
+const controleRelevo = L.control({ position: 'topleft' });
+controleRelevo.onAdd = () => {
+  const botao = el('button', { type: 'button', id: 'relevo', title: 'Relevo sombreado (2D)' }, icone('relevo'), el('small', { textContent: 'Relevo' }));
+  botao.setAttribute('aria-pressed', 'false');
+  botao.addEventListener('click', () => {
+    const ligar = !mapa.hasLayer(camadaRelevo);
+    if (ligar) camadaRelevo.addTo(mapa);
+    else camadaRelevo.remove();
+    botao.setAttribute('aria-pressed', String(ligar));
+  });
+  const caixa = el('div', { className: 'leaflet-control leaflet-bar caixa-relevo' }, botao);
+  L.DomEvent.disableClickPropagation(caixa);
+  return caixa;
+};
+controleRelevo.addTo(mapa);
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
 let camadaAreas;
 let marcadorEu;
+let destaque;
+let voltando = false;
 
 let categorias = [];
 let equipamentos = [];
@@ -101,19 +127,105 @@ function alturaPainel(altura) {
   document.body.dataset.altura = altura;
   $('alca').setAttribute('aria-expanded', String(altura !== 'baixo'));
   $('alca-texto').textContent = { baixo: 'Ver mais', meio: 'Ver tudo', cheio: 'Ver o mapa' }[altura];
+  if (celular.matches && altura !== 'baixo') $('legenda').open = false;
+}
+
+// No celular o painel tem sempre a altura máxima; o que sobra fica abaixo da tela (padding-bottom).
+const escondido = () => parseFloat(getComputedStyle($('painel')).paddingBottom) || 0;
+
+function arrastarAlca() {
+  const painel = $('painel');
+  const alca = $('alca');
+  const ordem = ['baixo', 'meio', 'cheio'];
+  let inicio = null;
+  let base = 0;
+  let passo = 0;
+  let arrastou = false;
+  const baixoPx = () => 8.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const posicao = () => Math.max(0, Math.min(base + passo, painel.offsetHeight - baixoPx()));
+  const soltar = () => {
+    inicio = null;
+    painel.classList.remove('arrastando');
+    painel.style.transform = painel.style.paddingBottom = '';
+  };
+
+  alca.addEventListener('pointerdown', (ev) => {
+    if (!celular.matches || !ev.isPrimary || ev.button !== 0) return;
+    inicio = ev.clientY;
+    base = escondido();
+    passo = 0;
+    arrastou = false;
+    alca.setPointerCapture(ev.pointerId);
+  });
+  alca.addEventListener('pointermove', (ev) => {
+    if (inicio === null) return;
+    passo = ev.clientY - inicio;
+    if (!arrastou && Math.abs(passo) < 8) return;
+    arrastou = true;
+    painel.classList.add('arrastando');
+    painel.style.paddingBottom = '0px';
+    painel.style.transform = `translateY(${posicao()}px)`;
+  });
+  alca.addEventListener('pointerup', () => {
+    if (inicio === null || !arrastou) return void (inicio = null);
+    const cheio = painel.offsetHeight;
+    const visivel = cheio - posicao();
+    const niveis = { baixo: baixoPx(), meio: (cheio + 76) * 0.52, cheio };
+    const atual = document.body.dataset.altura;
+    let alvo = ordem.reduce((a, b) => (Math.abs(niveis[b] - visivel) < Math.abs(niveis[a] - visivel) ? b : a));
+    // Um empurrão curto também vale: passa para a altura seguinte.
+    if (alvo === atual && Math.abs(passo) > 40) alvo = ordem[ordem.indexOf(atual) + (passo < 0 ? 1 : -1)] || atual;
+    soltar();
+    alturaPainel(alvo);
+  });
+  alca.addEventListener('pointercancel', soltar);
+  celular.addEventListener('change', soltar);
+  alca.addEventListener('click', (ev) => {
+    // O clique que o navegador gera depois de arrastar não conta (teclado tem detail 0).
+    if (arrastou && ev.detail) return void (arrastou = false);
+    alturaPainel({ baixo: 'meio', meio: 'cheio', cheio: 'baixo' }[document.body.dataset.altura]);
+  });
+}
+
+function entrar(no) {
+  if (semMovimento.matches) return;
+  no.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+}
+
+// No computador a legenda aberta cobre a direita do mapa. Se não sobrar espaço, ela fecha.
+function direita(esquerda) {
+  const legenda = $('legenda');
+  if (!legenda.open) return 30;
+  const largura = legenda.offsetWidth + 30;
+  if (mapa.getSize().x - esquerda - largura >= 150) return largura;
+  legenda.open = false;
+  return 30;
 }
 
 // Espaço coberto por busca e painel: o que for escolhido precisa aparecer fora dele.
 function margens() {
   const painel = $('painel');
   return celular.matches
-    ? { paddingTopLeft: [20, 80], paddingBottomRight: [20, Math.min(painel.offsetHeight, mapa.getSize().y - 180) + 10] }
-    : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [30, 30] };
+    ? { paddingTopLeft: [20, 80], paddingBottomRight: [20, Math.min(painel.offsetHeight - escondido(), mapa.getSize().y - 180) + 10] }
+    : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [direita(painel.offsetWidth + 40), 30] };
 }
 
-const focar = (ponto, zoom) => mapa.fitBounds(L.latLngBounds([ponto, ponto]), { ...margens(), maxZoom: zoom });
-const verTudo = () => mapa.fitBounds(camadaAreas.getBounds(), margens());
-const verArea = (id) => camadaAreas.eachLayer((c) => c.feature.properties.id === id && mapa.fitBounds(c.getBounds(), margens()));
+function enquadrar(limites, opcoes = {}, animar = true) {
+  const o = { ...margens(), ...opcoes };
+  if (animar && !semMovimento.matches) mapa.flyToBounds(limites, { ...o, duration: 0.6 });
+  else mapa.fitBounds(limites, { ...o, animate: false });
+}
+const focar = (ponto, zoom) => enquadrar(L.latLngBounds([ponto, ponto]), { maxZoom: zoom });
+const verTudo = (animar) => enquadrar(camadaAreas.getBounds(), {}, animar);
+const verArea = (id) => camadaAreas.eachLayer((c) => c.feature.properties.id === id && enquadrar(c.getBounds()));
+
+// Dois toques seguidos em “Voltar” não podem tirar a pessoa do site.
+function voltarPassos(passos) {
+  if (voltando) return;
+  voltando = true;
+  history.go(-passos);
+  setTimeout(() => (voltando = false), 1000);
+}
 
 /* ---------- navegação ---------- */
 
@@ -136,7 +248,7 @@ function escolher(categoria, termo = '') {
 
 function comecar() {
   $('busca').value = '';
-  if (estado.nivel) history.go(-estado.nivel);
+  if (estado.nivel) voltarPassos(estado.nivel);
   else ir({ ...INICIO }, false);
   verTudo();
 }
@@ -151,6 +263,7 @@ function mostrar(novo) {
   const e = novo.id ? porId(novo.id) : null;
   $('inicio').hidden = Boolean(e) || emLista(novo);
   $('resultados').hidden = Boolean(e) || !emLista(novo);
+  if (!e && (mudouLista || antes.id)) entrar(emLista(novo) ? $('resultados') : $('inicio'));
   mostrarFicha(e);
   if (e) return;
 
@@ -211,6 +324,7 @@ function mostrarFicha(e) {
   const ficha = $('ficha');
   window.speechSynthesis?.cancel();
   ficha.hidden = !e;
+  destaque?.remove();
   if (!e) return ficha.replaceChildren();
 
   const p = e.properties;
@@ -220,7 +334,9 @@ function mostrarFicha(e) {
   const ligar = tel && comIcone(link(tel.href, ''), 'telefone', `Ligar ${tel.mostrar}`);
   const acoes = el('div', { className: 'acoes' }, ...(rota || []), ligar);
 
-  const alerta = enderecoIncerto(e) ? 'Endereço ainda não confirmado. Confirme antes de ir.' : '';
+  let alerta = '';
+  if (enderecoIncerto(e)) alerta = 'Endereço ainda não confirmado. Confirme antes de ir.';
+  else if (p.status === 'estimado') alerta = 'Local informado por morador; não é oficial. Confirme antes de ir.';
   const frase = [p.nome, alerta, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
     tel ? `Telefone: ${tel.mostrar}` : '', p.horario ? `Horário: ${p.horario}` : ''].filter(Boolean).join('. ');
   let ouvir = null;
@@ -247,7 +363,7 @@ function mostrarFicha(e) {
   linha('Posição no mapa', e.geometry ? p.coordenada_precisao : 'Sem ponto no mapa');
 
   const fechar = comIcone(el('button', { type: 'button', className: 'secundario' }), 'voltar', 'Voltar');
-  fechar.addEventListener('click', () => history.back());
+  fechar.addEventListener('click', () => voltarPassos(1));
 
   const comSimbolo = (nome, texto) => el('p', {}, icone(nome), el('span', { textContent: texto }));
   ficha.replaceChildren(...[
@@ -268,7 +384,13 @@ function mostrarFicha(e) {
   if (e.geometry) {
     const [lon, lat] = e.geometry.coordinates;
     focar([lat, lon], Math.max(mapa.getZoom(), 15));
+    destaque = L.marker([lat, lon], {
+      interactive: false,
+      keyboard: false,
+      icon: L.divIcon({ className: 'destaque', html: '<span></span>', iconSize: [30, 30] }),
+    }).addTo(mapa);
   }
+  entrar(ficha);
   ficha.focus({ preventScroll: true });
 }
 
@@ -440,9 +562,13 @@ async function iniciar() {
   });
   $('voltar').addEventListener('click', comecar);
   $('perto').addEventListener('click', pedirLocalizacao);
-  $('alca').addEventListener('click', () => {
-    alturaPainel({ baixo: 'meio', meio: 'cheio', cheio: 'baixo' }[document.body.dataset.altura]);
+  arrastarAlca();
+  // Abrir a legenda no celular baixa o painel, para ela caber inteira.
+  $('legenda').addEventListener('toggle', () => {
+    if (celular.matches && $('legenda').open) alturaPainel('baixo');
   });
+  // O Safari só mostra o efeito de toque se existir um ouvinte.
+  document.addEventListener('touchstart', () => {}, { passive: true });
   // Quem navega por teclado não fica preso num painel fechado.
   $('conteudo').addEventListener('focusin', () => {
     if (celular.matches && document.body.dataset.altura === 'baixo') alturaPainel('meio');
@@ -452,6 +578,7 @@ async function iniciar() {
     ev.currentTarget.setAttribute('aria-pressed', String(ligado));
   });
   window.addEventListener('popstate', (ev) => {
+    voltando = false;
     mostrar(ev.state || { ...INICIO });
     if (!estado.id && !emLista(estado)) $('busca').value = '';
   });
@@ -461,7 +588,7 @@ async function iniciar() {
   history.replaceState({ ...INICIO }, '');
   $('inicio').hidden = false;
   atualizar();
-  verTudo();
+  verTudo(false);
 }
 
 iniciar().catch((erro) => {

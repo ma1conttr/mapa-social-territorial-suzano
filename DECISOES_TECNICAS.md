@@ -10,7 +10,9 @@
 | Áreas dos CRAS pela camada oficial do GeoSuzano | Fonte da Prefeitura, conferida com o diagnóstico 2026. |
 | Abrigos sem endereço nem ponto | Protege quem mora neles; o validador exige. |
 | Rota pelo endereço quando a posição é aproximada | O aplicativo de mapa acha o número melhor que o trecho da rua. |
-| Arquivos `js/mapa.js` e `css/mapa.css` | Nomes novos evitam misturar versões guardadas no navegador. |
+| Página principal usa `js/mapa2.js` e `css/mapa2.css` com `?v=` | Evita misturar versões guardadas no navegador. `js/mapa.js` e `css/mapa.css` ficaram guardados. |
+| Animações só com `transform` e `opacity` | Não travam em celular simples. Desligadas com “reduzir movimento”. |
+| Relevo do OpenTopoMap, opcional | Sombreado em 2D; não mostra prédios. |
 
 ## Formato de um equipamento
 

@@ -15,14 +15,18 @@ Atualizado em 21/12/2026.
 - Validador de dados (`scripts/validar-dados.mjs`).
 - Testado em navegador, em tamanho de computador e de celular emulado.
 - Publicado na `main` e no GitHub Pages: <https://ma1conttr.github.io/mapa-social-territorial-suzano/> (conferido em 21/12/2026).
-- Equipamentos das camadas oficiais do GeoSuzano: assistência social, saúde, escolas municipais, cultura, esporte, praças, serviços ao cidadão e Guarda Civil; Poupatempo. Total: 337.
+- Equipamentos das camadas oficiais do GeoSuzano: assistência social, saúde, escolas municipais, cultura, esporte, praças, serviços ao cidadão e Guarda Civil; Poupatempo. Total na época: 337.
 - Áreas dos 5 CRAS desenhadas e coloridas (GeoSuzano, 11/12/2026; conferem com os 25 bairros da Tabela 17).
 - Botões “Como chegar” (Google Maps, Waze, Mapas do iPhone) e “Ligar”.
 - Tela em linguagem simples: botões por necessidade, letra maior, leitura em voz alta, “perto de mim” e “qual CRAS atende meu bairro”.
+- Base da PM e 1º DP de Palmeiras no mapa (total: 339 equipamentos).
+- Visual de aplicativo como página principal, com painel que arrasta, animações e botão de relevo sombreado (2D). `novo.html` redireciona.
 
 
 ## Pendente de validação
 
+- 1º DP de Palmeiras: posição informada por morador e número 12.725 não confirmados por fonte oficial.
+- Base da PM de Palmeiras: a fonte (Lei 5.406/2022) não comprova que funciona hoje.
 - Endereços divergentes dos CRAS (Boa Vista 957 x 955; Centro 595 x 565; Palmeiras). Confirmar por telefone.
 - Áreas dos CRAS em revisão pela Lei nº 5.688/2025. A camada anterior do GeoSuzano (`Setores_Cras`, 2024) difere em parte, sobretudo entre Palmeiras e Casa Branca: confirmar qual a Secretaria aplica hoje.
 - Telefones do CRAS Boa Vista (4934-5740 x 4749-4325) e do CRAS Centro (4747-1341 x 4748-5876) divergem entre a página da unidade e o GeoSuzano. Ligar para confirmar.
@@ -34,7 +38,7 @@ Atualizado em 21/12/2026.
 
 ## Próximos passos
 
-1. Delegacias, bibliotecas e ensino técnico (não há camada oficial no GeoSuzano).
+1. Demais delegacias, bibliotecas e ensino técnico (não há camada oficial no GeoSuzano).
 2. Escolas particulares.
 3. Teste com pessoas do público-alvo, leitor de tela e celular real.
 4. Loteamentos de Palmeiras.
