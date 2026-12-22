@@ -79,6 +79,29 @@ footer { margin-top: 1rem; font-size: .8rem; color: var(--fraco); }
 .rotulo-area { background: #fff; border: 2px solid #222; font-weight: 700; font-size: .8rem; }
 .leaflet-popup-content button { width: 100%; }
 
+/* botão de relevo, logo abaixo do zoom */
+.caixa-relevo button { width: 52px; min-height: 52px; flex-direction: column; gap: 0; padding: 2px; border-radius: inherit; background: #fff; color: var(--azul); }
+.caixa-relevo small { font-size: 11px; line-height: 1.1; }
+.caixa-relevo button[aria-pressed=true] { background: var(--azul); color: #fff; }
+
+/* movimento: só transform e opacity, para não travar */
+button, .botao { transition: transform .15s ease-out; }
+button:active, .botao:active { transform: scale(.96); }
+@keyframes entrar { from { opacity: 0; transform: translateY(10px); } }
+.apps:not([hidden]) { animation: entrar .22s ease-out; }
+#botoes button { animation: entrar .3s ease-out backwards; }
+#botoes button:nth-child(2) { animation-delay: .04s; }
+#botoes button:nth-child(3) { animation-delay: .08s; }
+#botoes button:nth-child(4) { animation-delay: .12s; }
+#botoes button:nth-child(5) { animation-delay: .16s; }
+#botoes button:nth-child(6) { animation-delay: .2s; }
+.destaque { pointer-events: none; }
+.destaque span { display: block; width: 100%; height: 100%; border-radius: 50%; border: 4px solid #e89400; animation: pulsar 1.4s ease-out infinite; }
+@keyframes pulsar { from { transform: scale(.8); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #painel, button, .botao, .apps, #botoes button, .destaque span { animation: none !important; transition: none !important; }
+}
+
 @media (min-width: 760px) {
   header { right: auto; width: calc(var(--painel) + 62px); }
   .leaflet-top.leaflet-left { top: 70px; left: calc(var(--painel) + 16px); }
@@ -87,14 +110,17 @@ footer { margin-top: 1rem; font-size: .8rem; color: var(--fraco); }
 
 /* painel: folha que sobe de baixo no celular */
 @media (max-width: 759px) {
-  body { --folha: calc(var(--alto-mapa) * .52); }
+  body { --cheio: calc(var(--alto-mapa) - 76px); --folha: calc(var(--alto-mapa) * .52); --oculto: calc(var(--cheio) - var(--folha)); }
   body[data-altura=baixo] { --folha: 8.5rem; }
-  body[data-altura=cheio] { --folha: calc(var(--alto-mapa) - 76px); }
-  #painel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; height: var(--folha); border-radius: 22px 22px 0 0; }
-  #alca { display: flex; flex-direction: column; gap: 4px; flex: none; min-height: 56px; border-radius: 0; background: #fff; color: var(--azul); border-bottom: 1px solid var(--linha); }
+  body[data-altura=cheio] { --folha: var(--cheio); }
+  #painel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; height: var(--cheio); padding-bottom: var(--oculto); transform: translateY(var(--oculto)); transition: transform .3s cubic-bezier(.2, .8, .2, 1); border-radius: 22px 22px 0 0; }
+  #painel.arrastando { transition: none; }
+  #alca { display: flex; flex-direction: column; gap: 4px; flex: none; min-height: 56px; border-radius: 0; background: #fff; color: var(--azul); border-bottom: 1px solid var(--linha); touch-action: none; }
+  #alca:active { transform: none; }
+  #legenda li button { min-height: 44px; margin-bottom: .2rem; }
   .risco { width: 3rem; height: 5px; border-radius: 3px; background: #a9b6c1; }
   #legenda { max-height: calc(var(--alto-mapa) - var(--folha) - 90px); }
-  body[data-altura=cheio] #legenda { display: none; }
+  body[data-altura=cheio] #legenda, body[data-altura=cheio] .leaflet-top { display: none; }
   .leaflet-bottom { bottom: var(--folha); }
   .leaflet-top { top: 70px; }
 }

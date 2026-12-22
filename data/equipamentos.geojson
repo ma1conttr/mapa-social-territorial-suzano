@@ -10397,6 +10397,66 @@
     "posicao_aproximada": false,
     "observacao": null
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.32217,
+     -23.64513
+    ]
+   },
+   "properties": {
+    "id": "seguranca-pm-palmeiras",
+    "nome": "Base Comunitária da Polícia Militar de Palmeiras",
+    "categoria": "seguranca",
+    "subcategoria": "Polícia Militar",
+    "endereco": "Estrada do Koyama, 78",
+    "bairro": "Palmeiras",
+    "territorio_cras": "palmeiras",
+    "telefone": null,
+    "servicos": [],
+    "fonte": {
+     "nome": "Prefeitura de Suzano – convênio para instalação da Base Comunitária de Segurança Palmeiras",
+     "url": "https://suzano.sp.gov.br/wp-content/uploads/2022/12/5406-22-Conv%C3%AAnio-Estado-Instala%C3%A7ao-base-palmeiras.pdf#page=4"
+    },
+    "data_consulta": "2026-12-21",
+    "status": "confirmado",
+    "coordenada_precisao": "Posição do OpenStreetMap (way 882128779, sem nome: polícia na Estrada do Koyama, a cerca de 30 m do ponto indicado por morador), consultada em 21/12/2026.",
+    "posicao_aproximada": false,
+    "observacao": "O convênio identifica a unidade policial como Base Comunitária de Segurança Palmeiras, na área da 1ª Cia do 32º BPM/M."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.32352,
+     -23.64661
+    ]
+   },
+   "properties": {
+    "id": "seguranca-1dp-palmeiras",
+    "nome": "1º Distrito Policial de Suzano (Palmeiras)",
+    "categoria": "seguranca",
+    "subcategoria": "Polícia Civil",
+    "endereco": "Rodovia Índio Tibiriçá, 12.725",
+    "bairro": "Palmeiras",
+    "territorio_cras": "palmeiras",
+    "telefone": null,
+    "servicos": [],
+    "fonte": {
+     "nome": "Prefeitura de Suzano – notícia sobre o 1º DP de Palmeiras; endereço de diretório local e posição informada por morador",
+     "url": "https://suzano.sp.gov.br/seguranca-cidada-reforca-acoes-contra-perturbacao-de-sossego-durante-reuniao-em-palmeiras/"
+    },
+    "data_consulta": "2026-12-21",
+    "status": "estimado",
+    "coordenada_precisao": "Ponto de um link do Google Maps enviado por morador em 21/12/2026; a rua confere no OpenStreetMap. Não é fonte oficial.",
+    "posicao_aproximada": false,
+    "observacao": "A Prefeitura confirma a existência do 1º DP em Palmeiras. O número 12.725 vem de diretório local e não foi confirmado."
+   }
   }
  ]
 }

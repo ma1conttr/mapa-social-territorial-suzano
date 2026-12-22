@@ -29,6 +29,12 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(mapa);
+const camadaRelevo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  maxZoom: 17,
+  subdomains: 'abc',
+  attribution: 'Relevo: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (SRTM) · &copy; OpenStreetMap',
+});
+let relevoAtivo = false;
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
 let camadaAreas;
@@ -68,8 +74,12 @@ function telefoneDe(texto) {
 }
 
 // Posição aproximada ou ausente: manda o endereço escrito para o aplicativo.
+// Sem ponto e ainda por confirmar: não mandar ninguém a um endereço que pode estar errado.
+const enderecoIncerto = (e) => !e.geometry && e.properties.status === 'pendente';
+
 function destinoDe(e) {
   const p = e.properties;
+  if (enderecoIncerto(e)) return null;
   if ((!e.geometry || p.posicao_aproximada) && p.endereco) {
     return { texto: `${p.endereco}, ${p.bairro ? `${p.bairro}, ` : ''}Suzano - SP` };
   }
@@ -110,7 +120,8 @@ function mostrarFicha(e) {
   const rota = botoesDeRota(e);
   const acoes = el('div', { className: 'acoes' }, ...(rota || []), tel && link(tel.href, `📞 Ligar ${tel.mostrar}`));
 
-  const frase = [p.nome, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
+  const alerta = enderecoIncerto(e) ? 'Endereço ainda não confirmado. Confirme antes de ir.' : '';
+  const frase = [p.nome, alerta, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
     tel ? `Telefone: ${tel.mostrar}` : '', p.horario ? `Horário: ${p.horario}` : ''].filter(Boolean).join('. ');
   let ouvir = null;
   if (window.speechSynthesis) {
@@ -143,6 +154,7 @@ function mostrarFicha(e) {
     el('h3', { textContent: p.nome }),
     p.subcategoria !== 'SAMU' && el('p', { textContent: p.endereco ? `📌 ${p.endereco}${p.bairro ? ` – ${p.bairro}` : ''}` : '📌 Endereço não publicado' }),
     p.horario && el('p', { textContent: `🕒 ${p.horario}` }),
+    alerta && el('p', {}, el('strong', { textContent: `⚠️ ${alerta}` })),
     avisoSimples && el('p', { textContent: p.observacao }),
     acoes,
     ouvir,
@@ -320,6 +332,14 @@ async function iniciar() {
   $('formulario').addEventListener('submit', (ev) => { ev.preventDefault(); const t = $('busca').value.trim(); if (t) escolher(null, t); });
   $('voltar').addEventListener('click', () => { $('busca').value = ''; escolher(null); mapa.fitBounds(camadaAreas.getBounds()); });
   $('perto').addEventListener('click', pedirLocalizacao);
+  $('relevo').addEventListener('click', (ev) => {
+    relevoAtivo = !relevoAtivo;
+    if (relevoAtivo) camadaRelevo.addTo(mapa);
+    else camadaRelevo.remove();
+    ev.currentTarget.setAttribute('aria-pressed', String(relevoAtivo));
+    ev.currentTarget.textContent = relevoAtivo ? '🗺️ Ver ruas' : '⛰️ Ver relevo';
+    $('estado-relevo').textContent = relevoAtivo ? 'Relevo sombreado (2D)' : 'Mapa de ruas';
+  });
   $('letra').addEventListener('click', (ev) => {
     const ligado = document.documentElement.classList.toggle('grande');
     ev.target.setAttribute('aria-pressed', String(ligado));
@@ -335,3 +355,4 @@ iniciar().catch((erro) => {
   console.error(erro);
   $('aviso').textContent = 'Não foi possível carregar. Recarregue a página.';
 });
+
