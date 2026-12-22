@@ -94,6 +94,10 @@ mapa.getContainer().addEventListener('pointerdown', () => {
   mapa.stop();
   mapa.setView(mapa.getCenter(), Math.round(zoom), { animate: false });
 }, true);
+// De longe os ícones ficam menores, para não virarem uma mancha só.
+const ajustarIcones = () => mapa.getContainer().classList.toggle('de-longe', mapa.getZoom() < 14);
+mapa.on('zoomend', ajustarIcones);
+ajustarIcones();
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
 let camadaAreas;
@@ -414,12 +418,24 @@ function selecionados() {
   });
 }
 
+// Um desenho por categoria, o mesmo dos botões.
+const iconesDePonto = {};
+function iconeDoPonto(id) {
+  if (!iconesDePonto[id]) {
+    const bola = el('span', {}, icone(id));
+    bola.style.background = categoriaDe(id).cor;
+    iconesDePonto[id] = L.divIcon({ className: 'marcador', html: bola.outerHTML, iconSize: [30, 30] });
+  }
+  return iconesDePonto[id];
+}
+
 function desenharPontos(lista) {
   camadaPontos.clearLayers();
   lista.filter((e) => e.geometry).forEach((e) => {
     const p = e.properties;
     const [lon, lat] = e.geometry.coordinates;
-    L.circleMarker([lat, lon], { radius: 11, color: '#fff', weight: 3, fillColor: categoriaDe(p.categoria).cor, fillOpacity: 1, bubblingMouseEvents: false })
+    // Teclado e leitor de tela usam a lista; centenas de pontos no “Tab” atrapalhariam.
+    L.marker([lat, lon], { icon: iconeDoPonto(p.categoria), keyboard: false, zIndexOffset: p.subcategoria === 'CRAS' ? 1000 : 0 })
       .bindTooltip(el('span', { textContent: p.nome }))
       .on('click', () => abrirFicha(p.id))
       .addTo(camadaPontos);
@@ -427,7 +443,7 @@ function desenharPontos(lista) {
 }
 
 function atualizar() {
-  if (!emLista(estado)) return desenharPontos(equipamentos.filter((e) => e.properties.subcategoria === 'CRAS'));
+  if (!emLista(estado)) return desenharPontos(equipamentos);
 
   const lista = selecionados();
   // Por distância (se conhecida), depois CRAS primeiro e nome.

@@ -21,6 +21,7 @@ Atualizado em 21/12/2026.
 - Tela em linguagem simples: botões por necessidade, letra maior, leitura em voz alta, “perto de mim” e “qual CRAS atende meu bairro”.
 - Base da PM e 1º DP de Palmeiras no mapa (total: 339 equipamentos).
 - Visual de aplicativo como página principal, com painel que arrasta, animações e botão de relevo sombreado (2D). `novo.html` redireciona.
+- Ao abrir, o mapa mostra todos os lugares com o ícone da categoria; o filtro deixa só os escolhidos.
 
 
 ## Pendente de validação

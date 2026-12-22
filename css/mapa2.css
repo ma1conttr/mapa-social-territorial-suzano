@@ -79,6 +79,11 @@ footer { margin-top: 1rem; font-size: .8rem; color: var(--fraco); }
 .rotulo-area { background: #fff; border: 2px solid #222; font-weight: 700; font-size: .8rem; }
 .leaflet-popup-content button { width: 100%; }
 
+/* pontos: círculo da cor da categoria com o mesmo desenho do botão */
+.marcador span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(10, 30, 50, .5); color: #fff; }
+.marcador svg.icone { width: 17px; height: 17px; stroke-width: 2.4; }
+.de-longe .marcador span { transform: scale(.67); }
+
 /* botão de relevo, logo abaixo do zoom */
 .caixa-relevo button { width: 52px; min-height: 52px; flex-direction: column; gap: 0; padding: 2px; border-radius: inherit; background: #fff; color: var(--azul); }
 .caixa-relevo small { font-size: 11px; line-height: 1.1; }
