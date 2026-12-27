@@ -8,3 +8,4 @@ Não substituir cópias anteriores. Os ZIPs ficam um nível acima, em `../_segur
 | M01 | 27/12/2026 | `codex/diagnostico-inicial` | `7e081dc` | `mapa-social-territorial-suzano_2026-12-27_01-antes-controle-marcadores.zip` | Cópia integral antes do controle global de marcadores. |
 
 As próximas linhas devem registrar cada atualização individual, seu backup anterior, commit, resumo e validação.
+| M02 | 27/12/2026 | `codex/diagnostico-inicial` | `b5c7945` | `mapa-social-territorial-suzano_2026-12-27_02-antes-reformulacao-acessivel.zip` | Ponto de retorno antes da primeira rodada de navegação acessível. |

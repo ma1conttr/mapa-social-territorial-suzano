@@ -47,3 +47,5 @@ Atualizado em 27/12/2026.
 4. Loteamentos de Palmeiras.
 5. Guia de contribuição (`CONTRIBUINDO.md`) e modelos de issue.
 6. Indicadores sociais, somente com fonte confiável.
+- Primeira rodada de acessibilidade visual: orientação inicial em linguagem direta, busca com rótulo explícito para equipamento, serviço, rua ou bairro e categorias mais confortáveis de tocar em telas estreitas.
+- Verificação local em tela estreita: categorias reorganizadas em duas colunas; rótulos e controles maiores. A interface ainda precisa de teste com pessoas idosas, leitor de tela e aparelhos reais.

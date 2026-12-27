@@ -12,13 +12,13 @@
   <meta name="apple-mobile-web-app-title" content="Mapa Suzano">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="css/mapa2.css?v=8">
+  <link rel="stylesheet" href="css/mapa2.css?v=9">
 </head>
 <body data-altura="meio">
   <a class="pular" href="#painel">Pular para os botões</a>
   <header>
     <form id="formulario" role="search">
-      <input type="search" id="busca" autocomplete="off" placeholder="Procurar" aria-label="Procurar por nome, rua ou bairro">
+      <input type="search" id="busca" autocomplete="off" placeholder="Buscar lugar ou bairro" aria-label="Buscar equipamento, serviço, rua ou bairro">
       <button type="submit" id="procurar" aria-label="Procurar"></button>
     </form>
     <button type="button" id="letra" aria-pressed="false" aria-label="Aa Letra maior"><span>Aa</span><small>Letra</small></button>
@@ -36,6 +36,7 @@
         <div id="inicio" hidden>
           <p class="marca">Mapa de Suzano</p>
           <h1>Do que você precisa?</h1>
+          <p id="orientacao-inicial" class="orientacao-inicial">Escolha uma opção ou pesquise um local. Depois, toque no resultado para ver endereço, telefone e como chegar.</p>
           <div id="botoes"></div>
 
           <div class="cartao">
@@ -77,6 +78,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="js/mapa2.js?v=8"></script>
+  <script src="js/mapa2.js?v=9"></script>
 </body>
 </html>

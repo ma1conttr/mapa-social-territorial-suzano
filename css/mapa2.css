@@ -36,6 +36,7 @@ header { position: fixed; z-index: 1100; top: max(10px, env(safe-area-inset-top)
 .marca { margin: 0; color: var(--fraco); font-size: .85rem; font-weight: 600; }
 
 #botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .6rem; }
+#orientacao-inicial { margin: -.3rem 0 .8rem; color: var(--fraco); }
 #botoes button { flex-direction: column; min-height: 5.8rem; min-width: 0; overflow-wrap: anywhere; padding: .6rem .25rem; background: var(--fundo); color: var(--texto); border-radius: 18px; }
 .bola { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: #fff; }
 .bola svg.icone { width: 1.5rem; height: 1.5rem; }
@@ -126,6 +127,8 @@ button:active, .botao:active { transform: scale(.96); }
   #alca { display: flex; flex-direction: column; gap: 4px; flex: none; min-height: 56px; border-radius: 0; background: #fff; color: var(--azul); border-bottom: 1px solid var(--linha); touch-action: none; }
   #alca:active { transform: none; }
   #legenda li button { min-height: 44px; margin-bottom: .2rem; }
+  #botoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  #botoes button { min-height: 7rem; padding: .75rem .5rem; font-size: 1rem; }
   .risco { width: 3rem; height: 5px; border-radius: 3px; background: #a9b6c1; }
   #legenda { max-height: calc(var(--alto-mapa) - var(--folha) - 90px); }
   body[data-altura=cheio] #legenda, body[data-altura=cheio] .leaflet-top { display: none; }
