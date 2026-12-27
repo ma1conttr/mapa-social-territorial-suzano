@@ -24,6 +24,8 @@ Atualizado em 27/12/2026.
 - Ao abrir, o mapa mostra todos os lugares com o ícone da categoria; o filtro deixa só os escolhidos.
 - Controle “Locais” no mapa oculta e restaura todos os marcadores sem apagar a lista nem os filtros selecionados.
 - Verificação local em desktop: alternar “Locais” escondeu os pontos, manteve as áreas dos CRAS e restaurou os mesmos pontos; a categoria Saúde e seus resultados permaneceram selecionados.
+- Em atualização local: a opção “Todos” restaura a camada de marcadores; a tela inicial inclui a lista pública “Locais em verificação”, construída dos registros com estado `pendente` ou `estimado` e com as respectivas ressalvas.
+- Em atualização local: “Voltar ao começo” espera o retorno da navegação e o redimensionamento do mapa antes de enquadrar novamente Suzano.
 
 
 ## Pendente de validação

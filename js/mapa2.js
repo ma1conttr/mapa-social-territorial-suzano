@@ -101,6 +101,22 @@ ajustarIcones();
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
 let marcadoresVisiveis = true;
+function definirMarcadoresVisiveis(visiveis) {
+  marcadoresVisiveis = visiveis;
+  const botao = $('marcadores');
+  if (marcadoresVisiveis) {
+    camadaPontos.addTo(mapa);
+    marcadorSelecionado?.remove();
+    marcadorSelecionado = null;
+  } else {
+    mapa.removeLayer(camadaPontos);
+    manterMarcadorSelecionado(estado.id ? porId(estado.id) : null);
+  }
+  if (botao) {
+    botao.title = marcadoresVisiveis ? 'Locais visíveis' : 'Locais ocultos';
+    botao.setAttribute('aria-pressed', String(marcadoresVisiveis));
+  }
+}
 const controleMarcadores = L.control({ position: 'topleft' });
 controleMarcadores.onAdd = () => {
   const botao = el('button', { type: 'button', id: 'marcadores', title: 'Locais visíveis' },
@@ -108,17 +124,7 @@ controleMarcadores.onAdd = () => {
   botao.setAttribute('aria-label', 'Locais no mapa');
   botao.setAttribute('aria-pressed', 'true');
   botao.addEventListener('click', () => {
-    marcadoresVisiveis = !marcadoresVisiveis;
-    if (marcadoresVisiveis) {
-      camadaPontos.addTo(mapa);
-      marcadorSelecionado?.remove();
-      marcadorSelecionado = null;
-    } else {
-      mapa.removeLayer(camadaPontos);
-      manterMarcadorSelecionado(estado.id ? porId(estado.id) : null);
-    }
-    botao.title = marcadoresVisiveis ? 'Locais visíveis' : 'Locais ocultos';
-    botao.setAttribute('aria-pressed', String(marcadoresVisiveis));
+    definirMarcadoresVisiveis(!marcadoresVisiveis);
   });
   const caixa = el('div', { className: 'leaflet-control leaflet-bar caixa-marcadores' }, botao);
   L.DomEvent.disableClickPropagation(caixa);
@@ -130,6 +136,7 @@ let marcadorEu;
 let destaque;
 let marcadorSelecionado;
 let voltando = false;
+let voltandoAoInicio = false;
 
 let categorias = [];
 let equipamentos = [];
@@ -285,9 +292,25 @@ function escolher(categoria, termo = '') {
 
 function comecar() {
   $('busca').value = '';
-  if (estado.nivel) voltarPassos(estado.nivel);
-  else ir({ ...INICIO }, false);
-  verTudo();
+  if (estado.nivel) {
+    if (voltando) return;
+    voltandoAoInicio = true;
+    voltarPassos(estado.nivel);
+    return;
+  }
+  ir({ ...INICIO }, false);
+  enquadrarInicio();
+}
+
+function enquadrarInicio() {
+  requestAnimationFrame(() => {
+    if (celular.matches) alturaPainel('meio');
+    const aguardarTransicao = celular.matches && !semMovimento.matches ? 320 : 0;
+    setTimeout(() => {
+      mapa.invalidateSize({ pan: false });
+      verTudo(false);
+    }, aguardarTransicao);
+  });
 }
 
 function mostrar(novo) {
@@ -498,7 +521,10 @@ function atualizar() {
   $('tipos').replaceChildren(...(tipos.length > 1 ? [null, ...tipos] : []).map((t) => {
     const b = el('button', { type: 'button', textContent: t || 'Todos' });
     b.setAttribute('aria-pressed', String(estado.tipo === t));
-    b.addEventListener('click', () => ir({ tipo: t }, false));
+    b.addEventListener('click', () => {
+      if (!t) definirMarcadoresVisiveis(true);
+      ir({ tipo: t }, false);
+    });
     return b;
   }));
 
@@ -579,6 +605,28 @@ function montarAreas(limites) {
   $('legenda').open = telaLarga();
 }
 
+function montarCatalogoPendentes() {
+  const locais = equipamentos.filter((e) => ['pendente', 'estimado'].includes(e.properties.status));
+  const catalogo = $('catalogo-pendentes');
+  if (!locais.length) return;
+  catalogo.hidden = false;
+  $('catalogo-pendentes-titulo').textContent = `Locais em verificação (${locais.length})`;
+  $('catalogo-pendentes-lista').replaceChildren(...locais.map((e) => {
+    const p = e.properties;
+    const lugar = el('strong', { textContent: p.nome });
+    const estadoDado = p.status === 'estimado' ? 'Posição estimada' : 'Confirmação pendente';
+    const detalhes = el('small', { textContent: [p.subcategoria, p.bairro, p.endereco].filter(Boolean).join(' • ') });
+    const observacao = el('p', { textContent: p.observacao || 'Aguardando confirmação da informação.' });
+    const conteudo = el('div', {}, lugar, el('span', { className: 'estado-pendente', textContent: estadoDado }), detalhes, observacao);
+    if (e.geometry) {
+      const botao = el('button', { type: 'button', className: 'item-pendente', 'aria-label': `Ver ${p.nome} no mapa; ${estadoDado}` }, conteudo);
+      botao.addEventListener('click', () => abrirFicha(p.id));
+      return el('li', {}, botao);
+    }
+    return el('li', { className: 'item-pendente item-sem-coordenada' }, conteudo);
+  }));
+}
+
 async function iniciar() {
   alturaPainel('meio');
   comIcone($('voltar'), 'voltar', 'Voltar ao começo');
@@ -596,6 +644,7 @@ async function iniciar() {
   territorios = terr;
 
   montarAreas(limites);
+  montarCatalogoPendentes();
 
   $('botoes').append(...categorias.map((c) => {
     const bola = el('span', { className: 'bola' }, icone(c.id));
@@ -644,6 +693,10 @@ async function iniciar() {
     voltando = false;
     mostrar(ev.state || { ...INICIO });
     if (!estado.id && !emLista(estado)) $('busca').value = '';
+    if (voltandoAoInicio) {
+      voltandoAoInicio = false;
+      enquadrarInicio();
+    }
   });
 
   $('aviso').hidden = true;
