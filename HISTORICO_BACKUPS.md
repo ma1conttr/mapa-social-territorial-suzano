@@ -1,0 +1,9 @@
+# Histórico de backups e atualizações
+
+Não substituir cópias anteriores. Os ZIPs ficam um nível acima, em `../_seguranca-projetos-suzano/`.
+
+| ID | Data | Branch | Commit de origem do backup | Arquivo | Conteúdo da atualização |
+| --- | --- | --- | --- | --- | --- |
+| M00 | 27/12/2026 | `main` | `5f965939e6a6411d92768e51b2592df6c7bb2a8a` | `mapa-social-territorial-suzano_2026-12-27_00-inicial.zip` | Cópia integral da árvore versionada antes do trabalho local. |
+
+As próximas linhas devem registrar cada atualização individual, seu backup anterior, commit, resumo e validação.
