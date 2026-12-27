@@ -34,5 +34,11 @@
     "nome": "Segurança pública",
     "cor": "#334155",
     "exemplos": "Delegacias, bases da Polícia Militar, Polícia Civil e Guarda Civil Municipal"
+  },
+  {
+    "id": "locais-em-verificacao",
+    "nome": "Locais em verificação",
+    "cor": "#a45a00",
+    "exemplos": "Locais com dados que ainda precisam de confirmação"
   }
 ]

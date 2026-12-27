@@ -17,6 +17,7 @@ const ICONES = {
   'servicos-publicos': 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',
   'cultura-lazer': 'M12 3a6 6 0 00-4 10c1 1 2 2 4 2s3-1 4-2a6 6 0 00-4-10zM12 15v6M8 21h8',
   'seguranca': 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  'locais-em-verificacao': 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
   busca: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
   local: 'M12 21s7-6 7-12a7 7 0 00-14 0c0 6 7 12 7 12zM12 7a2 2 0 100 4 2 2 0 000-4z',
   rota: 'M3 11l18-8-8 18-2-8z',
@@ -52,6 +53,7 @@ const NECESSIDADES = {
   'servicos-publicos': 'Documentos e serviços',
   'cultura-lazer': 'Praça, cultura e esporte',
   'seguranca': 'Segurança',
+  'locais-em-verificacao': 'Locais em verificação',
 };
 const CORES_AREA = { 'boa-vista': '#e66100', 'casa-branca': '#1a85ff', 'centro': '#d41159', 'gardenia-azul': '#5d3a9b', 'palmeiras': '#117733' };
 
@@ -284,6 +286,7 @@ const abrirFicha = (id) => ir({ id }, !estado.id);
 
 function escolher(categoria, termo = '') {
   // Só cria um passo novo no histórico saindo da tela inicial.
+  if (categoria === 'locais-em-verificacao') definirMarcadoresVisiveis(true);
   ir({ categoria, termo, tipo: null, id: null }, !emLista(estado) && !estado.id);
   if (celular.matches) alturaPainel('meio');
   if (categoria === 'assistencia-social') $('legenda').open = telaLarga();
@@ -460,7 +463,9 @@ function mostrarFicha(e) {
 function selecionados() {
   const termo = normalizar(estado.termo);
   return equipamentos.filter(({ properties: p }) => {
-    if (estado.categoria && p.categoria !== estado.categoria) return false;
+    if (estado.categoria === 'locais-em-verificacao') {
+      if (!['pendente', 'estimado'].includes(p.status)) return false;
+    } else if (estado.categoria && p.categoria !== estado.categoria) return false;
     if (estado.tipo && p.subcategoria !== estado.tipo) return false;
     if (!termo) return true;
     return normalizar([p.nome, p.subcategoria, p.endereco, p.bairro, categoriaDe(p.categoria)?.nome,
@@ -537,9 +542,10 @@ function atualizar() {
     const longe = d === Infinity ? '' : ` • a ${d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`} em linha reta`;
     const ponto = el('span', { className: 'ponto' });
     ponto.style.background = categoriaDe(p.categoria).cor;
+    const estadoPendencia = p.status === 'pendente' ? ' • Confirmação pendente' : p.status === 'estimado' ? ' • Posição estimada' : '';
     const b = el('button', { type: 'button' }, ponto, el('span', {},
       el('strong', { textContent: p.nome }),
-      el('small', { textContent: `${p.endereco || 'Endereço não publicado'}${longe}` })));
+      el('small', { textContent: `${p.endereco || 'Endereço não publicado'}${longe}${estadoPendencia}` })));
     b.dataset.id = p.id;
     b.addEventListener('click', () => abrirFicha(p.id));
     return el('li', {}, b);
@@ -605,28 +611,6 @@ function montarAreas(limites) {
   $('legenda').open = telaLarga();
 }
 
-function montarCatalogoPendentes() {
-  const locais = equipamentos.filter((e) => ['pendente', 'estimado'].includes(e.properties.status));
-  const catalogo = $('catalogo-pendentes');
-  if (!locais.length) return;
-  catalogo.hidden = false;
-  $('catalogo-pendentes-titulo').textContent = `Locais em verificação (${locais.length})`;
-  $('catalogo-pendentes-lista').replaceChildren(...locais.map((e) => {
-    const p = e.properties;
-    const lugar = el('strong', { textContent: p.nome });
-    const estadoDado = p.status === 'estimado' ? 'Posição estimada' : 'Confirmação pendente';
-    const detalhes = el('small', { textContent: [p.subcategoria, p.bairro, p.endereco].filter(Boolean).join(' • ') });
-    const observacao = el('p', { textContent: p.observacao || 'Aguardando confirmação da informação.' });
-    const conteudo = el('div', {}, lugar, el('span', { className: 'estado-pendente', textContent: estadoDado }), detalhes, observacao);
-    if (e.geometry) {
-      const botao = el('button', { type: 'button', className: 'item-pendente', 'aria-label': `Ver ${p.nome} no mapa; ${estadoDado}` }, conteudo);
-      botao.addEventListener('click', () => abrirFicha(p.id));
-      return el('li', {}, botao);
-    }
-    return el('li', { className: 'item-pendente item-sem-coordenada' }, conteudo);
-  }));
-}
-
 async function iniciar() {
   alturaPainel('meio');
   comIcone($('voltar'), 'voltar', 'Voltar ao começo');
@@ -644,7 +628,6 @@ async function iniciar() {
   territorios = terr;
 
   montarAreas(limites);
-  montarCatalogoPendentes();
 
   $('botoes').append(...categorias.map((c) => {
     const bola = el('span', { className: 'bola' }, icone(c.id));

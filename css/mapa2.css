@@ -42,17 +42,10 @@ header { position: fixed; z-index: 1100; top: max(10px, env(safe-area-inset-top)
 .bola svg.icone { width: 1.5rem; height: 1.5rem; }
 
 .cartao { margin-top: 1rem; padding: .9rem; border: 1px solid var(--linha); border-radius: 18px; }
-.catalogo-pendentes { border-left: 5px solid #b45309; background: #fffaf0; }
-.catalogo-pendentes > summary { color: #713b00; }
-.catalogo-pendentes > p { color: var(--fraco); }
-#catalogo-pendentes-lista { list-style: none; padding: 0; margin: .5rem 0 0; }
-#catalogo-pendentes-lista li + li { margin-top: .55rem; }
-.item-pendente { width: 100%; justify-content: flex-start; text-align: left; background: #fff; color: var(--texto); border: 1px solid var(--linha); padding: .65rem; }
-.item-pendente strong, .item-pendente small { display: block; }
-.item-pendente small { color: var(--fraco); font-weight: 400; }
-.item-pendente p { margin: .35rem 0 0; font-size: .86rem; color: var(--fraco); font-weight: 400; }
-.estado-pendente { display: inline-block; margin: .25rem 0; border-radius: 1rem; padding: .1rem .5rem; background: #fff0cc; color: #713b00; font-size: .78rem; font-weight: 700; }
-.item-sem-coordenada { padding: .65rem; border: 1px solid var(--linha); border-radius: 14px; }
+.cartao-sugestao { border-left: 5px solid #a45a00; background: #fffaf0; }
+.cartao-sugestao h2 { color: #713b00; }
+.cartao-sugestao p { margin: .5rem 0 0; color: var(--fraco); }
+.cartao-sugestao .aviso-sugestao { padding-top: .55rem; border-top: 1px solid #eadab8; font-size: .84rem; }
 label { display: block; margin-bottom: .3rem; }
 select { width: 100%; border: 2px solid #8694a0; background: #fff; padding: .4rem .6rem; }
 #resposta p { margin: .8rem 0 .5rem; }
