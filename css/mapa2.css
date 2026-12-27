@@ -36,7 +36,6 @@ header { position: fixed; z-index: 1100; top: max(10px, env(safe-area-inset-top)
 .marca { margin: 0; color: var(--fraco); font-size: .85rem; font-weight: 600; }
 
 #botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .6rem; }
-#orientacao-inicial { margin: -.3rem 0 .8rem; color: var(--fraco); }
 #botoes button { flex-direction: column; min-height: 5.8rem; min-width: 0; overflow-wrap: anywhere; padding: .6rem .25rem; background: var(--fundo); color: var(--texto); border-radius: 18px; }
 .bola { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: #fff; }
 .bola svg.icone { width: 1.5rem; height: 1.5rem; }

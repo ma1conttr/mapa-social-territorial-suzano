@@ -33,3 +33,7 @@ Não substituir cópias anteriores. Os ZIPs ficam um nível acima, em `../_segur
 - Commit 1718022: adiciona ícones aos destinos Google Maps, Waze e Mapas (iPhone), remove o botão “Ouvir” das fichas e acrescenta tema escuro com preferência inicial do dispositivo e escolha manual persistente.
 - Ponto de retorno anterior: M08, mapa-social-territorial-suzano_2026-12-27_08-antes-icones-navegacao.zip.
 - Verificações: sintaxe JavaScript e git diff --check.
+
+## Atualização 13 — 27/12/2026
+- Removida a frase introdutória repetitiva da tela inicial do mapa para liberar espaço às opções de busca.
+- Prévia: ../_previsualizacao-local/Mapa-Social-Suzano_atualizacao-13.zip.
