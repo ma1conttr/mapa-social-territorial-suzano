@@ -1,6 +1,6 @@
 # Progresso
 
-Atualizado em 21/12/2026.
+Atualizado em 27/12/2026.
 
 ## Feito
 
@@ -22,6 +22,8 @@ Atualizado em 21/12/2026.
 - Base da PM e 1º DP de Palmeiras no mapa (total: 339 equipamentos).
 - Visual de aplicativo como página principal, com painel que arrasta, animações e botão de relevo sombreado (2D). `novo.html` redireciona.
 - Ao abrir, o mapa mostra todos os lugares com o ícone da categoria; o filtro deixa só os escolhidos.
+- Controle “Locais” no mapa oculta e restaura todos os marcadores sem apagar a lista nem os filtros selecionados.
+- Verificação local em desktop: alternar “Locais” escondeu os pontos, manteve as áreas dos CRAS e restaurou os mesmos pontos; a categoria Saúde e seus resultados permaneceram selecionados.
 
 
 ## Pendente de validação

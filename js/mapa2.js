@@ -100,6 +100,25 @@ mapa.on('zoomend', ajustarIcones);
 ajustarIcones();
 mapa.createPane('areas').style.zIndex = 350; // abaixo dos pontos
 const camadaPontos = L.layerGroup().addTo(mapa);
+let marcadoresVisiveis = true;
+const controleMarcadores = L.control({ position: 'topleft' });
+controleMarcadores.onAdd = () => {
+  const botao = el('button', { type: 'button', id: 'marcadores', title: 'Locais visíveis' },
+    icone('local'), el('small', { textContent: 'Locais' }));
+  botao.setAttribute('aria-label', 'Locais no mapa');
+  botao.setAttribute('aria-pressed', 'true');
+  botao.addEventListener('click', () => {
+    marcadoresVisiveis = !marcadoresVisiveis;
+    if (marcadoresVisiveis) camadaPontos.addTo(mapa);
+    else mapa.removeLayer(camadaPontos);
+    botao.title = marcadoresVisiveis ? 'Locais visíveis' : 'Locais ocultos';
+    botao.setAttribute('aria-pressed', String(marcadoresVisiveis));
+  });
+  const caixa = el('div', { className: 'leaflet-control leaflet-bar caixa-marcadores' }, botao);
+  L.DomEvent.disableClickPropagation(caixa);
+  return caixa;
+};
+controleMarcadores.addTo(mapa);
 let camadaAreas;
 let marcadorEu;
 let destaque;
