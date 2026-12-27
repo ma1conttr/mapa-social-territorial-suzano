@@ -8,9 +8,20 @@ Não substituir cópias anteriores. Os ZIPs ficam um nível acima, em `../_segur
 | M01 | 27/12/2026 | `codex/diagnostico-inicial` | `7e081dc` | `mapa-social-territorial-suzano_2026-12-27_01-antes-controle-marcadores.zip` | Estado anterior ao controle global de marcadores. |
 | M02 | 27/12/2026 | `codex/diagnostico-inicial` | `b5c7945` | `mapa-social-territorial-suzano_2026-12-27_02-antes-reformulacao-acessivel.zip` | Estado anterior à primeira rodada de navegação acessível. |
 | M03 | 27/12/2026 | `codex/diagnostico-inicial` | `475ea0c` | `mapa-social-territorial-suzano_2026-12-27_03-antes-ajustes-visuais-selecao.zip` | Estado anterior a esta rodada de ajustes visuais e seleção no mapa. |
+| M04 | 27/12/2026 | `codex/diagnostico-inicial` | `19df3cb` | `mapa-social-territorial-suzano_2026-12-27_04-antes-ordem-guia-e-retorno.zip` | Estado anterior aos ajustes de filtros e navegação do guia. |
+| M05 | 27/12/2026 | `codex/diagnostico-inicial` | `eea5102` | `mapa-social-territorial-suzano_2026-12-27_05-antes-ajuste-guia-tema.zip` | Estado anterior aos ajustes visuais seguintes. |
+| M06 | 27/12/2026 | `codex/diagnostico-inicial` | `eea5102` | `mapa-social-territorial-suzano_2026-12-27_06-antes-cartoes-resumidos.zip` | Estado anterior à abertura progressiva dos cartões do guia. |
 
 ## Atualização 27/12/2026
 
 - Commit: `be4287e` — controle “Locais” azul quando ligado e branco quando desligado; o ponto escolhido permanece visível quando os demais estão ocultos.
 - Ponto de retorno: backup M03 acima.
 - Validação: `node --check js/mapa2.js`; `node scripts/validar-dados.mjs` (339 equipamentos); `git diff --check`.
+
+## Atualização publicada em 27/12/2026
+
+- Commit `74d66b6`: adiciona “Locais em verificação”, mostra estado de confirmação/posição e orienta sugestões ao educador social.
+- Ponto de retorno imediatamente anterior: backup M06.
+- Verificação: 339 equipamentos válidos; a nova categoria foi conferida na prévia local.
+- ZIP da prévia: `../_previsualizacao-local/Mapa-Social-Suzano_atualizacao-03.zip`.
+- Atualização enviada ao branch `main` do GitHub.
