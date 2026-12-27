@@ -42,6 +42,47 @@ const comIcone = (botao, nome, texto) => (botao.replaceChildren(icone(nome), el(
 
 const link = (href, texto, classe = 'botao') =>
   el('a', { href, textContent: texto, className: classe, target: href.startsWith('tel:') ? '_self' : '_blank', rel: 'noopener' });
+function iconeApp(nome) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.setAttribute('class', `icone-app icone-app-${nome}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const formas = {
+    google: [
+      ['path', { d: 'M16 2C9.7 2 5 6.3 5 12c0 6.1 8.8 17.2 10 18.6.5.5 1.5.5 2 0C18.2 29.2 27 18.1 27 12 27 6.3 22.3 2 16 2Z', fill: '#4285f4' }],
+      ['path', { d: 'M5.8 8.2 14 11l2-8.9C10.9 1.7 7.2 4 5.8 8.2Z', fill: '#34a853' }],
+      ['path', { d: 'M16 2.1 14 11l8.8 1.8c1.2-4.3-.7-8.1-4.1-9.8A10 10 0 0016 2.1Z', fill: '#ea4335' }],
+      ['circle', { cx: '16', cy: '12', r: '4.3', fill: '#fff' }],
+    ],
+    waze: [
+      ['path', { d: 'M5 20.5c-2.1-2-3-4.8-2.7-7.8C2.9 7 7.8 3 14.2 3c7.5 0 12.8 4.6 12.8 11.1 0 4.6-3.2 8.3-7.8 9.6l-2.8 3.1-3-3.2c-3.4-.1-6.3-1.1-8.4-3.1Z', fill: '#27c7d8' }],
+      ['path', { d: 'M8.5 16.5h14l-1.8-4.4a2 2 0 00-1.8-1.2h-7.2a2 2 0 00-1.8 1.2l-1.4 4.4Z', fill: '#fff' }],
+      ['circle', { cx: '11', cy: '18.5', r: '1.4', fill: '#146a83' }],
+      ['circle', { cx: '20', cy: '18.5', r: '1.4', fill: '#146a83' }],
+    ],
+    apple: [
+      ['rect', { x: '2', y: '2', width: '28', height: '28', rx: '7', fill: '#e8f1f7' }],
+      ['path', { d: 'M4 10 12 8l7 3 9-2v13l-9 2-7-3-8 2V10Z', fill: '#a9d8af' }],
+      ['path', { d: 'M4 10 12 8v13l-8 2M12 8l7 3v13l-7-3M19 11l9-2v13l-9 2', fill: 'none', stroke: '#fff', 'stroke-width': '1.5' }],
+      ['path', { d: 'M7 19c4-5 7 2 11-4 2-3 4-3 7-3', fill: 'none', stroke: '#2684ff', 'stroke-width': '2.4', 'stroke-linecap': 'round' }],
+      ['path', { d: 'M24.5 7a3 3 0 00-3 3c0 2.1 3 5 3 5s3-2.9 3-5a3 3 0 00-3-3Z', fill: '#ee4b43' }],
+      ['circle', { cx: '24.5', cy: '10', r: '.9', fill: '#fff' }],
+    ],
+  }[nome] || [];
+  formas.forEach(([tipo, atributos]) => {
+    const forma = document.createElementNS(ns, tipo);
+    Object.entries(atributos).forEach(([chave, valor]) => forma.setAttribute(chave, valor));
+    svg.append(forma);
+  });
+  return svg;
+}
+const linkApp = (href, texto, nome) => {
+  const ancora = link(href, '', 'botao secundario app-link');
+  ancora.append(iconeApp(nome), el('span', { textContent: texto }));
+  return ancora;
+};
 const normalizar = (t) => (t || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const dataBR = (iso) => iso.split('-').reverse().join('/');
 
@@ -368,9 +409,9 @@ function botoesDeRota(e) {
   if (!d) return null;
   const alvo = encodeURIComponent(d.coord || d.texto);
   const apps = el('div', { className: 'apps' },
-    link(`https://www.google.com/maps/dir/?api=1&destination=${alvo}`, 'Google Maps', 'botao secundario'),
-    link(d.coord ? `https://waze.com/ul?ll=${alvo}&navigate=yes` : `https://waze.com/ul?q=${alvo}&navigate=yes`, 'Waze', 'botao secundario'),
-    link(`https://maps.apple.com/?daddr=${alvo}`, 'Mapas (iPhone)', 'botao secundario'));
+    linkApp(`https://www.google.com/maps/dir/?api=1&destination=${alvo}`, 'Google Maps', 'google'),
+    linkApp(d.coord ? `https://waze.com/ul?ll=${alvo}&navigate=yes` : `https://waze.com/ul?q=${alvo}&navigate=yes`, 'Waze', 'waze'),
+    linkApp(`https://maps.apple.com/?daddr=${alvo}`, 'Mapas (iPhone)', 'apple'));
   apps.hidden = true;
   const abrir = comIcone(el('button', { type: 'button' }), 'rota', 'Como chegar');
   abrir.setAttribute('aria-expanded', 'false');
@@ -385,7 +426,6 @@ function botoesDeRota(e) {
 
 function mostrarFicha(e) {
   const ficha = $('ficha');
-  window.speechSynthesis?.cancel();
   ficha.hidden = !e;
   destaque?.remove();
   manterMarcadorSelecionado(marcadoresVisiveis ? null : e);
@@ -401,17 +441,6 @@ function mostrarFicha(e) {
   let alerta = '';
   if (enderecoIncerto(e)) alerta = 'Endereço ainda não confirmado. Confirme antes de ir.';
   else if (p.status === 'estimado') alerta = 'Local informado por morador; não é oficial. Confirme antes de ir.';
-  const frase = [p.nome, alerta, p.endereco ? `Endereço: ${p.endereco}` : '', p.bairro ? `Bairro: ${p.bairro}` : '',
-    tel ? `Telefone: ${tel.mostrar}` : '', p.horario ? `Horário: ${p.horario}` : ''].filter(Boolean).join('. ');
-  let ouvir = null;
-  if (window.speechSynthesis) {
-    ouvir = comIcone(el('button', { type: 'button', className: 'secundario' }), 'som', 'Ouvir');
-    ouvir.addEventListener('click', () => {
-      speechSynthesis.cancel();
-      speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(frase), { lang: 'pt-BR' }));
-    });
-  }
-
   // Só o que a pessoa precisa saber fica à vista; notas técnicas vão em “Mais detalhes”.
   const avisoSimples = ['Acolhimento', 'SAMU', 'Poupatempo'].includes(p.subcategoria) && p.observacao;
   const dl = el('dl');
@@ -438,7 +467,6 @@ function mostrarFicha(e) {
     alerta && el('p', {}, el('strong', { textContent: `⚠️ ${alerta}` })),
     avisoSimples && el('p', { textContent: p.observacao }),
     acoes,
-    ouvir,
     el('details', {}, el('summary', { textContent: 'Mais detalhes' }), dl),
   ].filter(Boolean));
 
@@ -613,6 +641,19 @@ function montarAreas(limites) {
 
 async function iniciar() {
   alturaPainel('meio');
+  const controleTema = $('tema');
+  const preferenciaTema = window.matchMedia('(prefers-color-scheme: dark)');
+  const temaSalvo = localStorage.getItem('tema-mapa-suzano');
+  const aplicarTema = (escuro, salvar = false) => {
+    document.body.classList.toggle('tema-escuro', escuro);
+    controleTema.setAttribute('aria-pressed', String(escuro));
+    controleTema.setAttribute('aria-label', escuro ? 'Tema escuro; ativar tema claro' : 'Tema claro; ativar tema escuro');
+    controleTema.querySelector('span').textContent = escuro ? '☾' : '☼';
+    if (salvar) localStorage.setItem('tema-mapa-suzano', escuro ? 'escuro' : 'claro');
+  };
+  aplicarTema(temaSalvo ? temaSalvo === 'escuro' : preferenciaTema.matches);
+  controleTema.addEventListener('click', () => aplicarTema(!document.body.classList.contains('tema-escuro'), true));
+  preferenciaTema.addEventListener('change', (evento) => { if (!localStorage.getItem('tema-mapa-suzano')) aplicarTema(evento.matches); });
   comIcone($('voltar'), 'voltar', 'Voltar ao começo');
   comIcone($('perto'), 'local', 'Mostrar os mais perto de mim');
   $('procurar').append(icone('busca'));
