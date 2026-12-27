@@ -99,7 +99,6 @@ const NECESSIDADES = {
 const CORES_AREA = { 'boa-vista': '#e66100', 'casa-branca': '#1a85ff', 'centro': '#d41159', 'gardenia-azul': '#5d3a9b', 'palmeiras': '#117733' };
 
 const celular = window.matchMedia('(max-width: 759px)');
-// Só abre a legenda sozinha quando ela cabe ao lado do painel.
 const telaLarga = () => window.innerWidth >= 1000;
 const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mapa = L.map('mapa', { zoomControl: false, zoomAnimation: !semMovimento.matches }).setView([-23.58, -46.31], 11);
@@ -214,7 +213,6 @@ function alturaPainel(altura) {
   document.body.dataset.altura = altura;
   $('alca').setAttribute('aria-expanded', String(altura !== 'baixo'));
   $('alca-texto').textContent = { baixo: 'Ver mais', meio: 'Ver tudo', cheio: 'Ver o mapa' }[altura];
-  if (celular.matches && altura !== 'baixo') $('legenda').open = false;
 }
 
 // No celular o painel tem sempre a altura máxima; o que sobra fica abaixo da tela (padding-bottom).
@@ -279,22 +277,12 @@ function entrar(no) {
   no.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
 }
 
-// No computador a legenda aberta cobre a direita do mapa. Se não sobrar espaço, ela fecha.
-function direita(esquerda) {
-  const legenda = $('legenda');
-  if (!legenda.open) return 30;
-  const largura = legenda.offsetWidth + 30;
-  if (mapa.getSize().x - esquerda - largura >= 150) return largura;
-  legenda.open = false;
-  return 30;
-}
-
 // Espaço coberto por busca e painel: o que for escolhido precisa aparecer fora dele.
 function margens() {
   const painel = $('painel');
   return celular.matches
     ? { paddingTopLeft: [20, 80], paddingBottomRight: [20, Math.min(painel.offsetHeight - escondido(), mapa.getSize().y - 180) + 10] }
-    : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [direita(painel.offsetWidth + 40), 30] };
+    : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [30, 30] };
 }
 
 function enquadrar(limites, opcoes = {}, animar = true) {
@@ -636,7 +624,7 @@ function montarAreas(limites) {
   }));
   $('ver-areas').addEventListener('change', (ev) => (ev.target.checked ? camadaAreas.addTo(mapa) : camadaAreas.remove()));
   $('legenda').hidden = false;
-  $('legenda').open = telaLarga();
+  $('legenda').open = false;
 }
 
 async function iniciar() {
@@ -660,7 +648,7 @@ async function iniciar() {
 
   const [cats, pontos, terr, limites] = await Promise.all([
     carregar('data/categorias.json'),
-    carregar('data/equipamentos.geojson'),
+    carregar('data/equipamentos.geojson?v=16'),
     carregar('data/territorios.json'),
     carregar('data/territorios-limites.geojson'),
   ]);
@@ -699,9 +687,12 @@ async function iniciar() {
   $('voltar').addEventListener('click', comecar);
   $('perto').addEventListener('click', pedirLocalizacao);
   arrastarAlca();
-  // Abrir a legenda no celular baixa o painel, para ela caber inteira.
+  // A legenda agora fica abaixo dos resultados no painel, fora da área do mapa.
   $('legenda').addEventListener('toggle', () => {
-    if (celular.matches && $('legenda').open) alturaPainel('baixo');
+    if (celular.matches && $('legenda').open) {
+      alturaPainel('cheio');
+      requestAnimationFrame(() => $('legenda').scrollIntoView({ block: 'nearest', behavior: semMovimento.matches ? 'auto' : 'smooth' }));
+    }
   });
   // O Safari só mostra o efeito de toque se existir um ouvinte.
   document.addEventListener('touchstart', () => {}, { passive: true });

@@ -74,7 +74,7 @@ dd { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
 footer { margin-top: 1rem; font-size: .8rem; color: var(--fraco); }
 
 /* legenda e controles do mapa */
-#legenda { position: absolute; z-index: 900; right: 10px; top: 76px; max-width: min(19rem, calc(100% - 80px)); max-height: 60%; overflow: auto; background: #fff; border-radius: 16px; box-shadow: var(--sombra); padding: 0 .8rem; font-size: .9rem; }
+#legenda { flex: none; margin: .8rem 0; max-width: 100%; background: #fff; border-radius: 16px; box-shadow: var(--sombra); padding: 0 .8rem; font-size: .9rem; }
 #legenda label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
 #legenda input { width: 1.5rem; height: 1.5rem; flex: none; }
 #legenda ul { list-style: none; padding: 0; margin: .4rem 0; }
@@ -118,7 +118,6 @@ button:active, .botao:active { transform: scale(.96); }
 @media (min-width: 760px) {
   header { right: auto; width: calc(var(--painel) + 62px); }
   .leaflet-top.leaflet-left { top: 70px; left: calc(var(--painel) + 16px); }
-  #legenda { max-width: min(19rem, calc(100% - var(--painel) - 80px)); }
 }
 
 /* painel: folha que sobe de baixo no celular */
@@ -134,8 +133,7 @@ button:active, .botao:active { transform: scale(.96); }
   #botoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   #botoes button { min-height: 7rem; padding: .75rem .5rem; font-size: 1rem; }
   .risco { width: 3rem; height: 5px; border-radius: 3px; background: #a9b6c1; }
-  #legenda { max-height: calc(var(--alto-mapa) - var(--folha) - 90px); }
-  body[data-altura=cheio] #legenda, body[data-altura=cheio] .leaflet-top { display: none; }
+  body[data-altura=cheio] .leaflet-top { display: none; }
   .leaflet-bottom { bottom: var(--folha); }
   .leaflet-top { top: 70px; }
 }

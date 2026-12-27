@@ -43,3 +43,9 @@ Não substituir cópias anteriores. Os ZIPs ficam um nível acima, em `../_segur
 - Mantida a identificação clara de que esta unidade é particular; os cemitérios municipais já cadastrados permanecem separados.
 - Prévia: ../_previsualizacao-local/Mapa-Social-Suzano_atualizacao-15.zip.
 - Backup anterior: ../_seguranca-projetos-suzano/Mapa-Social-Suzano_2026-12-27_15-antes-cemiterio-colina.zip.
+
+## Atualização 16 — 27/12/2026
+- O Cemitério Parque Colina dos Ipês agora aparece junto aos cemitérios e velórios, identificado como particular.
+- O painel “Cores dos CRAS” foi movido para o conteúdo abaixo dos resultados, sem cobrir a cidade no mapa.
+- Backup anterior: ../_seguranca-projetos-suzano/Mapa-Social-Suzano_2026-12-27_16-antes-corrigir-categoria-cemiterio.zip.
+- Prévia: ../_previsualizacao-local/Mapa-Social-Suzano_atualizacao-16.zip.
