@@ -51,7 +51,12 @@ Atualizado em 27/12/2026.
 4. Loteamentos de Palmeiras.
 5. Guia de contribuição (`CONTRIBUINDO.md`) e modelos de issue.
 6. Indicadores sociais, somente com fonte confiável.
+
 - Primeira rodada de acessibilidade visual: orientação inicial em linguagem direta, busca com rótulo explícito para equipamento, serviço, rua ou bairro e categorias mais confortáveis de tocar em telas estreitas.
 - Verificação local em tela estreita: categorias reorganizadas em duas colunas; rótulos e controles maiores. A interface ainda precisa de teste com pessoas idosas, leitor de tela e aparelhos reais.
 - Ajuste visual do controle “Locais”: azul quando ligado e branco quando desligado. Ao abrir a ficha de um lugar, o marcador selecionado permanece no mapa mesmo com a camada geral de locais desligada.
 - Atualização publicada na `main` (commit `041be36`): o Cemitério Parque Colina dos Ipês foi agrupado com “Cemitério e velório”, mantendo a indicação de unidade particular; a legenda “Cores dos CRAS” foi movida para o painel abaixo dos resultados, sem cobrir o mapa.
+
+## Proposta para smartphone — em revisão
+
+Mapa ao centro, categorias à esquerda e controles redondos alinhados à direita. Ao escolher uma categoria, os pontos e resultados correspondentes aparecem no mapa. Esta versão está em revisão.
