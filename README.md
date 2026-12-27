@@ -1,6 +1,11 @@
 # Mapa Social e Territorial de Suzano
 
-## 🗺️ [Abrir o mapa](https://ma1conttr.github.io/mapa-social-territorial-suzano/)
+## Acesse o mapa
+
+- 🖥️ **[Mapa para desktop — versão pública atual](https://ma1conttr.github.io/mapa-social-territorial-suzano/)**
+- 📱 **[Abrir a versão para smartphone — pública, em revisão](https://ma1conttr.github.io/mapa-social-territorial-suzano/smartphone/)**
+
+O código da [proposta para smartphone](https://github.com/ma1conttr/mapa-social-territorial-suzano/tree/codex/esboco-interface-smartphone) também está disponível no GitHub.
 
 Mapa interativo, público e de código aberto com informações sociais, territoriais e sobre equipamentos públicos do município de Suzano (SP).
 
