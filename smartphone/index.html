@@ -33,8 +33,15 @@
     </details>
   </header>
 
+  <button type="button" id="abrir-servicos" aria-controls="painel" aria-expanded="false">
+    <span aria-hidden="true">☰</span><span>Encontre um serviço</span>
+  </button>
+
   <main>
     <section id="painel" aria-label="Busca e informações" tabindex="-1">
+      <button type="button" id="fechar-servicos" aria-controls="painel">
+        <span aria-hidden="true">←</span><span>Fechar serviços</span>
+      </button>
       <button type="button" id="alca" aria-controls="conteudo" aria-expanded="true">
         <span class="risco" aria-hidden="true"></span><span id="alca-texto">Ver mais</span>
       </button>

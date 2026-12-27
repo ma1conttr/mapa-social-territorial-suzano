@@ -273,7 +273,9 @@ function entrar(no) {
 function margens() {
   const painel = $('painel');
   return celular.matches
-    ? { paddingTopLeft: [painel.offsetWidth + 22, 80], paddingBottomRight: [72, 42] }
+    ? (document.body.classList.contains('servicos-abertos')
+      ? { paddingTopLeft: [painel.offsetWidth + 18, 76], paddingBottomRight: [72, 42] }
+      : { paddingTopLeft: [18, 76], paddingBottomRight: [72, 24] })
     : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [30, 30] };
 }
 
@@ -615,6 +617,18 @@ function montarAreas(limites) {
 
 async function iniciar() {
   alturaPainel('meio');
+  const abrirServicos = $('abrir-servicos');
+  const fecharServicos = $('fechar-servicos');
+  const definirServicosAbertos = (aberto) => {
+    document.body.classList.toggle('servicos-abertos', aberto);
+    abrirServicos.setAttribute('aria-expanded', String(aberto));
+    (aberto ? fecharServicos : abrirServicos).focus({ preventScroll: true });
+  };
+  abrirServicos.addEventListener('click', () => definirServicosAbertos(true));
+  fecharServicos.addEventListener('click', () => definirServicosAbertos(false));
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && document.body.classList.contains('servicos-abertos')) definirServicosAbertos(false);
+  });
   const controleTema = $('tema');
   const preferenciaTema = window.matchMedia('(prefers-color-scheme: dark)');
   const temaSalvo = localStorage.getItem('tema-mapa-suzano');
