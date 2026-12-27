@@ -12,17 +12,25 @@
   <meta name="apple-mobile-web-app-title" content="Mapa Suzano">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="css/mapa2.css?v=15">
+  <link rel="stylesheet" href="css/mapa2.css?v=20">
 </head>
 <body data-altura="meio">
-  <a class="pular" href="#painel">Pular para os botões</a>
-  <header>
+  <a class="pular" href="#painel">Pular para os serviços</a>
+  <header id="controles" aria-label="Controles do mapa">
     <form id="formulario" role="search">
-      <input type="search" id="busca" autocomplete="off" placeholder="Buscar lugar ou bairro" aria-label="Buscar equipamento, serviço, rua ou bairro">
-      <button type="submit" id="procurar" aria-label="Procurar"></button>
+      <input type="search" id="busca" autocomplete="off" placeholder="Lugar, serviço ou bairro" aria-label="Buscar equipamento, serviço, rua ou bairro">
+      <button type="submit" id="procurar" aria-label="Abrir busca"></button>
     </form>
     <button type="button" id="letra" aria-pressed="false" aria-label="Aa Letra maior"><span>Aa</span><small>Letra</small></button>
     <button type="button" id="tema" aria-pressed="false" aria-label="Tema claro; ativar tema escuro"><span aria-hidden="true">☼</span><small>Tema</small></button>
+    <details id="legenda" hidden>
+      <summary aria-label="Mostrar áreas e cores dos CRAS"><span aria-hidden="true">CRAS</span><small>Áreas</small></summary>
+      <div class="legenda-conteudo">
+        <label><input type="checkbox" id="ver-areas" checked> Mostrar áreas coloridas</label>
+        <ul id="cores"></ul>
+        <p>Áreas conforme a Prefeitura (GeoSuzano, 11/12/2026), em revisão pela Lei 5.688/2025. Confirme no CRAS.</p>
+      </div>
+    </details>
   </header>
 
   <main>
@@ -35,22 +43,30 @@
         <p id="aviso" role="status">Carregando…</p>
 
         <div id="inicio" hidden>
-          <p class="marca">Mapa de Suzano</p>
-          <h1>Do que você precisa?</h1>
+          <p class="marca">Mapa Social · Suzano</p>
+          <h1>Encontre um serviço</h1>
           <div id="botoes"></div>
 
-          <section class="cartao cartao-sugestao" aria-labelledby="sugestao-titulo">
-            <h2 id="sugestao-titulo">Você conhece algum local que falta no mapa?</h2>
-            <p>Conte ao educador social o nome do local e o bairro. Se souber, diga também o endereço ou um ponto de referência. A equipe confere as informações antes de atualizar o mapa.</p>
-            <p class="aviso-sugestao">Não inclua nomes, documentos ou informações de pessoas atendidas.</p>
-          </section>
+          <details class="opcoes-secundarias">
+            <summary>Mais opções</summary>
+            <section class="cartao cartao-sugestao" aria-labelledby="sugestao-titulo">
+              <h2 id="sugestao-titulo">Você conhece algum local que falta no mapa?</h2>
+              <p>Conte ao educador social o nome do local e o bairro. Se souber, diga também o endereço ou um ponto de referência. A equipe confere as informações antes de atualizar o mapa.</p>
+              <p class="aviso-sugestao">Não inclua nomes, documentos ou informações de pessoas atendidas.</p>
+            </section>
 
-          <div class="cartao">
-            <h2>Qual CRAS atende meu bairro?</h2>
-            <label for="bairro">Escolha o seu bairro</label>
-            <select id="bairro"><option value="">Toque para escolher</option></select>
-            <div id="resposta" aria-live="polite"></div>
-          </div>
+            <div class="cartao">
+              <h2>Qual CRAS atende meu bairro?</h2>
+              <label for="bairro">Escolha o seu bairro</label>
+              <select id="bairro"><option value="">Toque para escolher</option></select>
+              <div id="resposta" aria-live="polite"></div>
+            </div>
+            <div class="cartao">
+              <h2>Sobre os dados e as fontes</h2>
+              <p>Informações em construção: ligue antes de ir. Dados da Prefeitura de Suzano (GeoSuzano), CNES, Secretaria da Educação de SP, IBGE e OpenStreetMap.
+                <a href="https://github.com/ma1conttr/mapa-social-territorial-suzano">Projeto aberto no GitHub</a>.</p>
+            </div>
+          </details>
         </div>
 
         <article id="ficha" aria-live="polite" tabindex="-1" hidden></article>
@@ -64,17 +80,6 @@
           <ul id="lista"></ul>
         </div>
 
-        <details id="legenda" hidden>
-          <summary>Cores dos CRAS</summary>
-          <label><input type="checkbox" id="ver-areas" checked> Mostrar as cores no mapa</label>
-          <ul id="cores"></ul>
-          <p>Áreas conforme a Prefeitura (GeoSuzano, 11/12/2026), em revisão pela Lei 5.688/2025. Confirme no CRAS.</p>
-        </details>
-
-        <footer>
-          <p>Informações em construção: ligue antes de ir. Dados da Prefeitura de Suzano (GeoSuzano), CNES, Secretaria da Educação de SP, IBGE e OpenStreetMap.
-            <a href="https://github.com/ma1conttr/mapa-social-territorial-suzano">Projeto aberto no GitHub</a>.</p>
-        </footer>
       </div>
     </section>
 
@@ -84,6 +89,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="js/mapa2.js?v=15"></script>
+  <script src="js/mapa2.js?v=20"></script>
 </body>
 </html>

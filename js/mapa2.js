@@ -107,28 +107,6 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(mapa);
-// Relevo sombreado em 2D: troca o desenho de fundo, não mostra prédios.
-const camadaRelevo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-  maxNativeZoom: 17,
-  maxZoom: 19,
-  subdomains: 'abc',
-  attribution: 'Relevo: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (SRTM) · &copy; OpenStreetMap',
-});
-const controleRelevo = L.control({ position: 'topleft' });
-controleRelevo.onAdd = () => {
-  const botao = el('button', { type: 'button', id: 'relevo', title: 'Relevo sombreado (2D)' }, icone('relevo'), el('small', { textContent: 'Relevo' }));
-  botao.setAttribute('aria-pressed', 'false');
-  botao.addEventListener('click', () => {
-    const ligar = !mapa.hasLayer(camadaRelevo);
-    if (ligar) camadaRelevo.addTo(mapa);
-    else camadaRelevo.remove();
-    botao.setAttribute('aria-pressed', String(ligar));
-  });
-  const caixa = el('div', { className: 'leaflet-control leaflet-bar caixa-relevo' }, botao);
-  L.DomEvent.disableClickPropagation(caixa);
-  return caixa;
-};
-controleRelevo.addTo(mapa);
 // Um toque no meio do voo interrompe a animação num zoom quebrado, que desalinha os pontos.
 mapa.getContainer().addEventListener('pointerdown', () => {
   const zoom = mapa.getZoom();
@@ -159,7 +137,7 @@ function definirMarcadoresVisiveis(visiveis) {
     botao.setAttribute('aria-pressed', String(marcadoresVisiveis));
   }
 }
-const controleMarcadores = L.control({ position: 'topleft' });
+const controleMarcadores = L.control({ position: 'topright' });
 controleMarcadores.onAdd = () => {
   const botao = el('button', { type: 'button', id: 'marcadores', title: 'Locais visíveis' },
     icone('local'), el('small', { textContent: 'Locais' }));
@@ -173,6 +151,14 @@ controleMarcadores.onAdd = () => {
   return caixa;
 };
 controleMarcadores.addTo(mapa);
+function posicionarControleMarcadores() {
+  const controle = document.querySelector('.caixa-marcadores');
+  const mapaDireita = document.querySelector('#mapa .leaflet-top.leaflet-right');
+  if (!controle || !mapaDireita) return;
+  (celular.matches ? $('controles') : mapaDireita).append(controle);
+}
+posicionarControleMarcadores();
+celular.addEventListener('change', posicionarControleMarcadores);
 let camadaAreas;
 let marcadorEu;
 let destaque;
@@ -281,7 +267,7 @@ function entrar(no) {
 function margens() {
   const painel = $('painel');
   return celular.matches
-    ? { paddingTopLeft: [20, 80], paddingBottomRight: [20, Math.min(painel.offsetHeight - escondido(), mapa.getSize().y - 180) + 10] }
+    ? { paddingTopLeft: [painel.offsetWidth + 22, 80], paddingBottomRight: [72, 42] }
     : { paddingTopLeft: [painel.offsetWidth + 40, 80], paddingBottomRight: [30, 30] };
 }
 
@@ -400,14 +386,8 @@ function botoesDeRota(e) {
     linkApp(`https://www.google.com/maps/dir/?api=1&destination=${alvo}`, 'Google Maps', 'google'),
     linkApp(d.coord ? `https://waze.com/ul?ll=${alvo}&navigate=yes` : `https://waze.com/ul?q=${alvo}&navigate=yes`, 'Waze', 'waze'),
     linkApp(`https://maps.apple.com/?daddr=${alvo}`, 'Mapas (iPhone)', 'apple'));
-  apps.hidden = true;
-  const abrir = comIcone(el('button', { type: 'button' }), 'rota', 'Como chegar');
-  abrir.setAttribute('aria-expanded', 'false');
-  abrir.addEventListener('click', () => {
-    apps.hidden = !apps.hidden;
-    abrir.setAttribute('aria-expanded', String(!apps.hidden));
-  });
-  return [abrir, apps];
+  return [el('div', { className: 'grupo-rotas' },
+    el('p', { className: 'rotulo-rotas', textContent: 'Abrir rota com' }), apps)];
 }
 
 /* ---------- ficha ---------- */
@@ -642,7 +622,7 @@ async function iniciar() {
   aplicarTema(temaSalvo ? temaSalvo === 'escuro' : preferenciaTema.matches);
   controleTema.addEventListener('click', () => aplicarTema(!document.body.classList.contains('tema-escuro'), true));
   preferenciaTema.addEventListener('change', (evento) => { if (!localStorage.getItem('tema-mapa-suzano')) aplicarTema(evento.matches); });
-  comIcone($('voltar'), 'voltar', 'Voltar ao começo');
+  comIcone($('voltar'), 'voltar', 'Voltar');
   comIcone($('perto'), 'local', 'Mostrar os mais perto de mim');
   $('procurar').append(icone('busca'));
 
@@ -680,8 +660,17 @@ async function iniciar() {
   $('formulario').addEventListener('submit', (ev) => {
     ev.preventDefault();
     const t = $('busca').value.trim();
-    if (!t) return;
+    if (!t) {
+      if (celular.matches) {
+        const aberto = $('formulario').classList.toggle('busca-aberta');
+        $('procurar').setAttribute('aria-label', aberto ? 'Buscar' : 'Abrir busca');
+        if (aberto) $('busca').focus();
+        else $('busca').blur();
+      }
+      return;
+    }
     $('busca').blur(); // fecha o teclado do celular
+    $('formulario').classList.remove('busca-aberta');
     escolher(null, t);
   });
   $('voltar').addEventListener('click', comecar);
