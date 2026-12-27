@@ -10043,6 +10043,36 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
+     -46.2961659,
+     -23.5758841
+    ]
+   },
+   "properties": {
+    "id": "servico-12",
+    "nome": "Cemitério Parque Colina dos Ipês",
+    "categoria": "servicos-publicos",
+    "subcategoria": "Cemitério particular",
+    "endereco": "Rua Waldemar Cusma, 173, Vila Colorado, Suzano - SP, 08616-510",
+    "bairro": "Vila Colorado",
+    "territorio_cras": null,
+    "telefone": "(11) 4746-7777",
+    "servicos": [],
+    "fonte": {
+     "nome": "Grupo Colina — Cemitério Parque Colina dos Ipês",
+     "url": "https://www.colinadosipes.com.br/cemiterio-em-suzano"
+    },
+    "data_consulta": "2026-12-27",
+    "status": "confirmado",
+    "coordenada_precisao": "Marcador indicado no link do Google Maps enviado pelo usuário; endereço conferido com o Grupo Colina.",
+    "posicao_aproximada": false,
+    "observacao": "Unidade particular; não é um cemitério municipal."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
      -46.30804,
      -23.54803
     ]
