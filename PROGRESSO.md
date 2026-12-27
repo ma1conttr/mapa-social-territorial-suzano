@@ -49,3 +49,4 @@ Atualizado em 27/12/2026.
 6. Indicadores sociais, somente com fonte confiável.
 - Primeira rodada de acessibilidade visual: orientação inicial em linguagem direta, busca com rótulo explícito para equipamento, serviço, rua ou bairro e categorias mais confortáveis de tocar em telas estreitas.
 - Verificação local em tela estreita: categorias reorganizadas em duas colunas; rótulos e controles maiores. A interface ainda precisa de teste com pessoas idosas, leitor de tela e aparelhos reais.
+- Ajuste visual do controle “Locais”: azul quando ligado e branco quando desligado. Ao abrir a ficha de um lugar, o marcador selecionado permanece no mapa mesmo com a camada geral de locais desligada.

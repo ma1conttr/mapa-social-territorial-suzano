@@ -109,8 +109,14 @@ controleMarcadores.onAdd = () => {
   botao.setAttribute('aria-pressed', 'true');
   botao.addEventListener('click', () => {
     marcadoresVisiveis = !marcadoresVisiveis;
-    if (marcadoresVisiveis) camadaPontos.addTo(mapa);
-    else mapa.removeLayer(camadaPontos);
+    if (marcadoresVisiveis) {
+      camadaPontos.addTo(mapa);
+      marcadorSelecionado?.remove();
+      marcadorSelecionado = null;
+    } else {
+      mapa.removeLayer(camadaPontos);
+      manterMarcadorSelecionado(estado.id ? porId(estado.id) : null);
+    }
     botao.title = marcadoresVisiveis ? 'Locais visíveis' : 'Locais ocultos';
     botao.setAttribute('aria-pressed', String(marcadoresVisiveis));
   });
@@ -122,6 +128,7 @@ controleMarcadores.addTo(mapa);
 let camadaAreas;
 let marcadorEu;
 let destaque;
+let marcadorSelecionado;
 let voltando = false;
 
 let categorias = [];
@@ -355,6 +362,7 @@ function mostrarFicha(e) {
   window.speechSynthesis?.cancel();
   ficha.hidden = !e;
   destaque?.remove();
+  manterMarcadorSelecionado(marcadoresVisiveis ? null : e);
   if (!e) return ficha.replaceChildren();
 
   const p = e.properties;
@@ -446,6 +454,19 @@ function iconeDoPonto(id) {
     iconesDePonto[id] = L.divIcon({ className: 'marcador', html: bola.outerHTML, iconSize: [30, 30] });
   }
   return iconesDePonto[id];
+}
+
+function manterMarcadorSelecionado(e) {
+  marcadorSelecionado?.remove();
+  marcadorSelecionado = null;
+  if (marcadoresVisiveis || !e?.geometry) return;
+  const [lon, lat] = e.geometry.coordinates;
+  marcadorSelecionado = L.marker([lat, lon], {
+    interactive: false,
+    keyboard: false,
+    icon: iconeDoPonto(e.properties.categoria),
+    zIndexOffset: 2000,
+  }).addTo(mapa);
 }
 
 function desenharPontos(lista) {

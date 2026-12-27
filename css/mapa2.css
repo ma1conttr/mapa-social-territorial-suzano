@@ -91,7 +91,8 @@ footer { margin-top: 1rem; font-size: .8rem; color: var(--fraco); }
 .caixa-relevo button[aria-pressed=true] { background: var(--azul); color: #fff; }
 .caixa-marcadores button { width: 52px; min-height: 52px; flex-direction: column; gap: 0; padding: 2px; border-radius: inherit; background: #fff; color: var(--azul); }
 .caixa-marcadores small { font-size: 11px; line-height: 1.1; }
-.caixa-marcadores button[aria-pressed=false] { background: var(--azul); color: #fff; }
+.caixa-marcadores button[aria-pressed=true] { background: var(--azul); color: #fff; }
+.caixa-marcadores button[aria-pressed=false] { background: #fff; color: var(--azul); }
 
 /* movimento: só transform e opacity, para não travar */
 button, .botao { transition: transform .15s ease-out; }

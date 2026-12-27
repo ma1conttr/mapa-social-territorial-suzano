@@ -9,3 +9,4 @@ Não substituir cópias anteriores. Os ZIPs ficam um nível acima, em `../_segur
 
 As próximas linhas devem registrar cada atualização individual, seu backup anterior, commit, resumo e validação.
 | M02 | 27/12/2026 | `codex/diagnostico-inicial` | `b5c7945` | `mapa-social-territorial-suzano_2026-12-27_02-antes-reformulacao-acessivel.zip` | Ponto de retorno antes da primeira rodada de navegação acessível. |
+| M03 | 27/12/2026 | `codex/diagnostico-inicial` | `475ea0c` | `mapa-social-territorial-suzano_2026-12-27_03-antes-ajustes-visuais-selecao.zip` | Ponto de retorno antes do ajuste de contraste e do marcador selecionado independente. |
