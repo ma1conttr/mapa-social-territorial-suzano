@@ -622,6 +622,7 @@ async function iniciar() {
   const definirServicosAbertos = (aberto) => {
     document.body.classList.toggle('servicos-abertos', aberto);
     abrirServicos.setAttribute('aria-expanded', String(aberto));
+    fecharServicos.setAttribute('aria-expanded', String(aberto));
     (aberto ? fecharServicos : abrirServicos).focus({ preventScroll: true });
   };
   abrirServicos.addEventListener('click', () => definirServicosAbertos(true));
