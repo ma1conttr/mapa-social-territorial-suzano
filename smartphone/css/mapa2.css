@@ -35,8 +35,6 @@ header { position: fixed; z-index: 1100; top: max(10px, env(safe-area-inset-top)
 #alca { display: none; }
 #conteudo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
 .marca { margin: 0; color: var(--fraco); font-size: .85rem; font-weight: 600; }
-.aviso-revisao { margin: .35rem 0 .55rem; padding: .4rem .55rem; border-left: 4px solid #b77900; border-radius: 6px; background: #fff3cd; color: #402d00; font-size: .78rem; font-weight: 700; }
-body.tema-escuro .aviso-revisao { background: #55450f; color: #fff0b8; }
 
 #botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .6rem; }
 #botoes button { flex-direction: column; min-height: 5.8rem; min-width: 0; overflow-wrap: anywhere; padding: .6rem .25rem; background: var(--fundo); color: var(--texto); border-radius: 18px; }
